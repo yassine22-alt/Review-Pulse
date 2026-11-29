@@ -84,3 +84,11 @@ No page has been keyed and no model has run on the new sets when this section is
   made this change; the rule does not depend on what is on them.
 * **The script** is `scripts/find_verify_cluster.py` as committed with this section. It also records the model's probability
   of "yes" ([M43](M43_calibrated_silence_plan.md)). The demonstration set is run in the same job and counts for nothing.
+
+## The key (29 November)
+
+`benchmarks/find_verify_key.json`, written by `scripts/find_verify_key.py`, committed before any result was brought back from
+the cluster. **A departure:** the key lists, per object, the tiles that hold it, marked on renders with the tile grid drawn on
+them, instead of boxes from which tiles are worked out. It settles 17 drawn only queries and 23 absent ones. It was written
+while the job waited or ran; no answer or score had been seen. Structural, detail and form pages were looked at only in
+overview where they hold none of the listed things; their plans are marked unclear for windows and doors.

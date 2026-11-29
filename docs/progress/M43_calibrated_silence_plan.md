@@ -37,3 +37,12 @@ On the same queries as M41:
 The bound holds only when calibration questions and new questions are alike. **They are not fully alike here:** calibration
 tiles are cuts of areas chosen by hand, the new tiles are cuts of whole pages of other sets. So no guarantee is claimed for the
 new sets. The test is whether a threshold set on one pool still keeps its precision on another.
+
+## Change made before any result was seen (29 November)
+
+The threshold rule above cannot work as written: it starts from the strictest threshold and stops at the first that fails, and
+the strictest holds only an answer or two, too few for the bound to be reached even when all are right. It would always show
+nothing. The rule is now: thresholds are tried from the strictest **that accepts at least as many calibration answers as the
+bound needs with none wrong** (7 for 30% at 90%), downwards, stopping at the first that fails. I found this while writing the
+scorer, before any result had been brought back. One more weakness I saw then: if nothing is shown at all, mark C can be met
+by silence alone. Marks A and B then fail, so the method cannot pass that way.
