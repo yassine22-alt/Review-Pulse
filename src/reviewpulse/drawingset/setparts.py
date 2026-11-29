@@ -92,6 +92,20 @@ def compare_index(entries: list[IndexEntry], sheets: list[Sheet]) -> list[str]:
     return [s.number for s in sheets if s.number and norm_id(s.number) not in listed]
 
 
+def _of_this_row(shapes, line, lines):
+    """The shapes that belong to one legend row: those nearer to its words than to the words of any other row of the same
+    column. A symbol is often taller than a line of text, so a band around the line alone takes in the neighbouring symbols."""
+    column = [x.cy for x in lines if x is not line and abs(x.x0 - line.x0) <= 2 * line.h and abs(x.cy - line.cy) > 0.5 * line.h]
+    if not len(shapes) or not column:
+        return shapes
+    keep = []
+    for k, r in enumerate(shapes):
+        middle = (r[1] + r[3]) / 2
+        if all(abs(middle - line.cy) <= abs(middle - other) for other in column):
+            keep.append(k)
+    return shapes[keep]
+
+
 def read_legends(pages: dict[int, PageData], sheets: list[Sheet], vocab: Vocab) -> list[LegendEntry]:
     """Every row of a legend view: its words and the drawn symbol next to them, kept as a region of the page."""
     out: list[LegendEntry] = []
@@ -110,7 +124,7 @@ def read_legends(pages: dict[int, PageData], sheets: list[Sheet], vocab: Vocab) 
                     sel = ((rects[:, 2] <= ln.x0 + 0.5 * h) & (rects[:, 2] >= ln.x0 - 14 * h)
                            & (rects[:, 3] >= ln.cy - 1.6 * h) & (rects[:, 1] <= ln.cy + 1.6 * h)
                            & ((rects[:, 2] - rects[:, 0]) <= 12 * h) & ((rects[:, 3] - rects[:, 1]) <= 4 * h))
-                    sym = rects[sel]
+                    sym = _of_this_row(rects[sel], ln, ls)
                 if len(sym):
                     sb = (float(sym[:, 0].min()), float(sym[:, 1].min()), float(sym[:, 2].max()), float(sym[:, 3].max()))
                     out.append(LegendEntry(sh.index, v.id, plain(ln.text), sb, int(len(sym)), union([sb, box_of(ln)])))

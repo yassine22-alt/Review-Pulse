@@ -343,6 +343,8 @@ def grow_list(pg: PageData, tb: BBox | None, seed: BBox, max_rows: int = 400) ->
     sizes = Counter(round(ln.size) for ln in near)
     ref = float(sizes.most_common(1)[0][0])         # the type size most lines under the heading share
     rows0 = [ln for ln in first if abs(ln.size - ref) <= 0.1 * ref]
+    if not rows0:                                   # nothing under the heading is set in the list's type size: no list
+        return seed
     region = union([seed] + [box_of(ln) for ln in rows0])
     # the list stays in the columns of its first rows: text in other columns belongs to something else
     lo, hi = min(ln.x0 for ln in rows0) - 2 * rows0[0].h, max(ln.x1 for ln in rows0) + 20 * rows0[0].h

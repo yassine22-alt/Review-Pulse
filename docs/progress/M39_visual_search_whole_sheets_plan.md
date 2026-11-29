@@ -70,3 +70,17 @@ find the suggestions useful.
 
 28 November: **not run.** The two sets are downloaded; no page has been looked at, no key is written and no model has run on
 them. Nothing may be claimed about whole drawing sets.
+
+## Changes made before the first run (29 November)
+
+No page has been keyed and no model has run on the new sets when this section is written.
+
+* **Order.** The job is sent to the cluster **before** the key is written, so that the two can happen at the same time. The key
+  is still blind: it is committed and pushed before any score or answer is copied from the cluster, and the job's log prints
+  only counts. Until then nobody reads the results.
+* **Queries.** Only the phrases that ask for a drawn thing are used (28, listed in `scripts/find_verify_pack.py`). Phrases
+  asking for something written (a value, a note, a name) are left out: finding writing is the text search's work, and the pass
+  marks count only drawn things. Near duplicate phrases are merged. I had seen small overviews of the San Jose pages when I
+  made this change; the rule does not depend on what is on them.
+* **The script** is `scripts/find_verify_cluster.py` as committed with this section. It also records the model's probability
+  of "yes" ([M43](M43_calibrated_silence_plan.md)). The demonstration set is run in the same job and counts for nothing.
