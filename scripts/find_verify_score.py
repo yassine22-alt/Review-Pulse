@@ -204,6 +204,21 @@ def main() -> None:
                   **cut, "marks": {"A": mark(precision, 0.70), "B": mark(cut["A right tile shown (drawn only)"], 0.50),
                                    "C better than the plain yes": {"met": bool(better or repairs)}}}
 
+    # M46: look again, closer (when that job's answers are there)
+    zoomed = args.results / "zoom_answers.jsonl"
+    if zoomed.exists():
+        close = {(r["query"], r["tile"]): r for r in map(json.loads, zoomed.read_text(encoding="utf-8").splitlines())
+                 if "error" not in r}
+        both = shown_figures([{"id": c["id"], "kind": c["kind"], "right": set(c["right"]),
+                               "shown": [t for t in searched(c, scores) if answers[(c["id"], t)]["visible"] == "yes"
+                                         and close.get((c["id"], t), {}).get("visible") == "yes"][:FIRST]} for c in todo])
+        a, b = both["B shown tiles that are right"], both["A right tile shown (drawn only)"]
+        silent = both["C nothing shown (absent)"]
+        out["M46"] = {**both, "marks": {
+            "A shown tiles right, 10 points higher": mark(a, round((plain_precision or 0) + 0.10, 3)),
+            "B right tile shown, at most 10 points lower": mark(b, round(plain["A right tile shown (drawn only)"] - 0.10, 3)),
+            "C silence not lower": mark(silent, plain["C nothing shown (absent)"])}}
+
     # M42: the legend as the example
     name, legend = legend_arm("name", key, work, answers), legend_arm("legend", key, work, answers)
     out["M42"] = {"name": name, "legend": legend, "inconclusive": legend["right pairs"] < 20,

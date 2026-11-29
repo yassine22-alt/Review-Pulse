@@ -16,13 +16,14 @@ import argparse
 import base64
 import json
 import math
+import os
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 SEARCH_MODEL = "vidore/colqwen2-v1.0-hf"
-VERIFY_MODEL = "Qwen/Qwen3-VL-32B-Instruct"
+VERIFY_MODEL = os.environ.get("RP_VERIFY_MODEL", "Qwen/Qwen3-VL-32B-Instruct")      # another only for docs/progress/M45
 TOP = 10                                                    # tiles the verifier is asked about
 SYSTEM = ("You look at one piece of an architectural drawing. You are asked whether one kind of thing is visible in this piece: "
           "drawn as an object or symbol, or, when the question is about a written value or note, written. A name or a word alone "
