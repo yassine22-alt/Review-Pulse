@@ -46,3 +46,38 @@ on a few hundred lines, so that figure is the firmer one. The checklists were us
 29 November: **the laptop half (qwen2.5:7b) has no result.** It was started and stopped after 25 lines, because a run of several
 hours on the laptop was not wanted that day. The rows of a stopped run are not scored or reported. Mark C needs this half.
 To run this half: `scriptsun_m44_laptop.cmd` (about 5 hours).
+
+## Results for the local model (added 29 November, evening)
+
+The laptop half ran later the same day with `scripts\run_m44_laptop.cmd`, from the first line, about 2 hours for each side. All
+301 labelled lines were read on both sides; no model call failed.
+
+| `qwen2.5:7b` | Checks on | Checks off |
+| --- | --- | --- |
+| Right rules, of 10 decidable lines | 7 | 7 |
+| Wrong rules on those lines | 0 | 0 |
+| Rules about measured facts where none was expected | 3 | 13 |
+| **Bad rules** (after reading each) | **2** | **12** |
+| Rules that only check that something is mentioned (counted apart) | 20 | 22 |
+
+| Mark | Needed | Got | |
+| --- | --- | --- | --- |
+| A. Bad rules with checks at most half of those without | 6 or fewer | 2 | **met** |
+| B. The checks cost at most 1 right rule | at most 1 | 0 | **met** |
+| C. The larger model adds right rules | needs the cluster half | | not judged yet |
+
+**Reading the unexpected rules** (by an AI assistant, as the plan says). One was moved out of the bad ones: "stairways must be
+min. 3' wide" became "every room of type stairs is at least 0.9144 m wide", which is what the sentence says; it is on both
+sides, so it does not change the comparison, and mark A is met without moving it too (3 against 13). The other twelve say
+something else than their sentence. The most common kind turns a line about a particular dimension, drawing or note (crawl
+space size, concrete encased electrodes, exterior finishes) into "the drawing is dimensioned". Others turn a line about stair
+arrows, access openings or under stair protection into "every room can be reached".
+
+**What the checks did.** Without any loss of right rules, they stopped 10 of the 12 bad rules. **They do not stop all:** the two
+left with the checks on both turn a line about particular dimensions into "the drawing is dimensioned". A person still approves
+every rule before it runs, which this test does not count.
+
+**Losses and limits.** 7 of 10 right on both sides is one fewer than earlier versions reached on these lines
+([M12](M12_checklist_benchmark.md) to [M15](M15_evidence_in_the_drawings.md), other code); the three missed lines are missed
+with and without the checks. The labels and the reading of the unexpected rules are by AI, and the checklists were used while
+the checks were being built, so this is not a test on unseen documents.
