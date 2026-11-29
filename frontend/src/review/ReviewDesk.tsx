@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, type Job, type Project, type User } from "../api";
 import { Logo, Problem, Spinner } from "../ui";
+import type { Answer } from "./Assistant";
 import { Findings, toneOf, type ItemActions } from "./Findings";
 import { Requirements, undecided } from "./Requirements";
 import { SheetCanvas, type Layer, type Mark } from "./SheetCanvas";
@@ -106,6 +107,11 @@ export function ReviewDesk({ user }: { user: User }) {
       setAside: (item, state, note) => run(() => api(`${url}/clause-states`,
         { method: "PUT", json: { clause: item.clause, state, note } })),
       restore: (clause) => run(() => api(`${url}/clause-states`, { method: "PUT", json: { clause, state: "reset" } })),
+      ask: async (item, question, objects) => {
+        const got = await api<Answer>(`${url}/assistant`, { method: "POST", json: { key: item.key, question, objects } });
+        if (got.disagrees) await load();                 // the note now stands on the item
+        return got;
+      },
     };
   }, [id, load]);
 

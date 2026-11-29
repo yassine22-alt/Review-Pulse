@@ -79,6 +79,13 @@ class ItemAction(BaseModel):
     reason: str = ""                  # why it is not a correction: required to dismiss
 
 
+class Ask(BaseModel):
+    reviewer: str = ""
+    key: str                          # the correction item asked about
+    question: str
+    objects: bool = False             # "I think this finding is wrong": the words are kept as a note for the reviewer
+
+
 class FollowUp(BaseModel):
     reviewer: str = ""
     assignee: str | None = None       # an empty name takes the assignment away
@@ -577,6 +584,20 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
         except ValueError as e:
             raise HTTPException(400, str(e)) from None
         return service.correction_list(store, pid)
+
+    @app.post("/api/projects/{pid}/assistant")
+    def ask_about(pid: str, body: Ask, request: Request):
+        data = current_list(pid)
+        item = next((i for i in data["items"] if i["key"] == body.key), None)
+        if item is None:
+            raise HTTPException(404, f"no correction item {body.key}")
+        client = llm()                      # only the model on this machine: a question about a finding quotes the drawings
+        if client is None or getattr(client, "external", False):
+            raise HTTPException(409, "the assistant needs the model on this machine, which is not available")
+        try:
+            return service.ask(store, pid, item, body.question, client, who(request, body.reviewer) or "unnamed", body.objects)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from None
 
     def office(request: Request) -> list[dict]:
         """The people of the signed in person's organisation a comment can be given to; none without accounts."""

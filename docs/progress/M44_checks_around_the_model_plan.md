@@ -40,3 +40,9 @@ If the runs without checks give fewer than 4 bad rules for a model, A is **incon
 
 Four checklists in English, 10 decidable lines: a difference of one or two right rules is within chance. Bad rules are counted
 on a few hundred lines, so that figure is the firmer one. The checklists were used while building the checks.
+
+## Status
+
+29 November: **the laptop half (qwen2.5:7b) has no result.** It was started and stopped after 25 lines, because a run of several
+hours on the laptop was not wanted that day. The rows of a stopped run are not scored or reported. Mark C needs this half.
+To run this half: `scriptsun_m44_laptop.cmd` (about 5 hours).

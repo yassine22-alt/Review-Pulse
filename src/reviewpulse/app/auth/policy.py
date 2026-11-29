@@ -24,6 +24,7 @@ RULES = [                                       # the first rule that fits decid
     ("PATCH", _P, OFFICE),
     ("DELETE", _P, OFFICE),
     ("POST", _P + r"/(plan|requirements|draft|check)", OFFICE),
+    ("POST", _P + r"/assistant", OFFICE),                                  # reads one finding; writes at most a note
     ("*", r"/api/projects/.*", REVIEWER),                                  # every other change is a review decision
     ("*", r"/api/interpreter/.*", REVIEWER),
 ]

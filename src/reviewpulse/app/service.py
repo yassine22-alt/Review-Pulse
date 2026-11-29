@@ -477,10 +477,36 @@ def correction_list(store: Store, pid: str, cycle: int | None = None) -> dict:
     built = cl.build({"name": p.name, "plan": p.plan, "occupancy": p.occupancy, "location": p.location}, findings, document, interpreted, _sheet_rows(models),
                      states=decided, edits=workflow.item_edits(store, pid), signoffs=records,
                      uncovered=uncovered, cycle=cycle, locate_note=_note_locator(models))
-    followed = workflow.followups(store, pid)
+    followed, against = workflow.followups(store, pid), workflow.objections(store, pid)
     for item in built["items"]:
         item["followup"] = followed.get(item["key"])
+        item["objections"] = against.get(item["key"], [])
     return built
+
+
+def ask(store: Store, pid: str, item: dict, question: str, client, who: str, objects: bool = False) -> dict:
+    """The assistant's answer about one correction item, from that item's own records. When the person ticks that the finding
+    is wrong, their words are saved as a note for the reviewer; nothing else is written."""
+    from . import assistant, interpret, workflow
+
+    referenced, notes = [], []
+    clause = item.get("clause") or ""
+    try:
+        context = interpret._context(store, pid, clause)
+        referenced = [(c.id, c.text) for c in context.clauses if c.id != context.target]
+    except (ValueError, KeyError):
+        pass                                             # a built in rule has no clause in the uploaded document
+    evidence = (interpret.load_results(store, pid).get(clause) or {}).get("evidence") or {}
+    chosen = evidence.get("chosen")
+    for note in [chosen, *evidence.get("candidates", [])]:
+        if note and note.get("text") and all(n["text"] != note["text"] for n in notes):
+            notes.append(note)
+    records = assistant.sources(item, referenced, notes)
+    got = assistant.answer(client, question, records)
+    if objects:
+        workflow.add_objection(store, pid, item["key"], question, who)
+        got["disagrees"], got["said"] = True, assistant.NOTE_SAVED
+    return {**got, "sources": records}
 
 
 def assigned_to(store: Store, org: str, name: str) -> list[dict]:

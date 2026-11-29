@@ -58,6 +58,25 @@ def need_name(name: str) -> str:
     return name
 
 
+# -- notes against a finding -----------------------------------------------------------------------------------------------
+def objections(store: Store, pid: str) -> dict:
+    """{item key: [{text, by, at}]}: what people said against a finding. A note changes nothing; the reviewer reads it."""
+    return _read(_dir(store, pid) / "objections.json", {})
+
+
+def add_objection(store: Store, pid: str, key: str, text: str, who: str) -> dict:
+    name, said = need_name(who), " ".join((text or "").split())[:600]
+    if not said:
+        raise ValueError("write what you think is wrong")
+    entry = {"text": said, "by": name, "at": now()}
+    with _lock(pid):
+        kept = objections(store, pid)
+        kept.setdefault(key, []).append(entry)
+        _write(_dir(store, pid) / "objections.json", kept)
+    log(store, pid, name, f"note against finding {key}", {"key": key, "text": said})
+    return entry
+
+
 # -- audit trail -------------------------------------------------------------------------------------------------------
 def log(store: Store, pid: str, who: str, what: str, detail: dict | None = None) -> dict:
     """Append one line: who did what, when. ``detail`` carries the ids and values needed to understand it later."""

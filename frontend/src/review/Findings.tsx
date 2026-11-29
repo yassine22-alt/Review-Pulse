@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FAMILY, roomsOf, SEVERITY } from "./filters";
 import { plainEvidence } from "./plain";
+import { Assistant, type Answer } from "./Assistant";
 import type { CorrectionList, Item, SheetView, View } from "./types";
 
 export const TONE: Record<string, string> = { revision_required: "bad", information_requested: "ask" };
@@ -12,6 +13,7 @@ export interface ItemActions {
   follow: (item: Item, change: { assignee?: string; due?: string; resolved?: boolean; note?: string }) => Promise<void>;
   setAside: (item: Item, state: "deferred" | "not_applicable", note: string) => Promise<void>;
   restore: (clause: string) => Promise<void>;
+  ask: (item: Item, question: string, objects: boolean) => Promise<Answer>;
 }
 
 export function Findings({ view, list, located, selected, opened, canDecide, people, editing, setEditing, dismissing,
@@ -218,6 +220,7 @@ function Card({ sheets, item, open, located, seen, canDecide, people, editing, s
             </form>
           )}
           {!item.dropped && <FollowUp item={item} canDecide={canDecide} people={people} actions={actions} />}
+          <Assistant item={item} actions={actions} />
           {aside && (
             <form className="why" onSubmit={async (e) => { e.preventDefault(); await actions.setAside(item, aside, note); }}>
               <label>{aside === "deferred" ? "Who submits it, and when?" : "Why does it not apply here?"}

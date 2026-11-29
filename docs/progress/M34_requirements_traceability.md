@@ -37,8 +37,8 @@ the test cases of our test plan are run separately. M, S and C are the proposal'
 | FR-23 | S | Upload regulation text, get drafts linked to their source | Built | |
 | FR-24 | M | Approval before a rule runs; every rule set versioned | Partial | Approval yes; rule sets carry a version field that the app does not advance |
 | FR-25 | S | Custom rules by file or form, tested on a sample plan | Partial | By file and command line; no form |
-| FR-26 | S | Chat assistant grounded in findings and clauses | **Missing** | |
-| FR-27 | M | The assistant cannot change verdicts | Missing with FR-26 | |
+| FR-26 | S | Chat assistant grounded in findings and clauses | Partial | Added 29 November ([M47](M47_assistant.md)): one question at a time about one correction, answered from its own records. No conversation, no search of the whole project; its grounding has not been evaluated |
+| FR-27 | M | The assistant cannot change verdicts | Built | It writes nothing; a person who says a finding is wrong ticks a box and the words become a note for the reviewer ([M47](M47_assistant.md)) |
 | FR-28 | M | Organisations, users, roles with permissions | Partial | Roles are admin, coordinator, reviewer, applicant; the proposal names engineer, project manager and curator too |
 | FR-29 | M | Delete a project and everything derived | Built | |
 | FR-30 | M | Split sets into sheets and classify each | Built | |
@@ -89,8 +89,8 @@ Except for O2, which was rerun on 28 November, the numbers in this table are quo
 
 ## Count
 
-Counted from the table: of 38 functional requirements, **24 are built, 10 partial and 4 missing** (FR-26, FR-27, FR-36, FR-37). Of the
-27 marked must, **21 are built and 6 are not fully built**: FR-22, FR-24, FR-27, FR-28, FR-37, FR-38.
+Counted from the table: of 38 functional requirements, **25 are built, 11 partial and 2 missing** (FR-36, FR-37). Of the
+27 marked must, **22 are built and 5 are not fully built**: FR-22, FR-24, FR-28, FR-37, FR-38.
 
 ## Order of work
 

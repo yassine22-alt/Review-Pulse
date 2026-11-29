@@ -22,6 +22,7 @@ export interface Item {
   decided_by?: string; overrode?: string | null;
   review: { action: "pending" | "accept" | "edit" | "drop"; by: string | null; reason?: string | null };
   severity: string; family: string;
+  objections?: { text: string; by: string; at: string }[];
   followup?: {
     assignee?: string; due?: string | null; by?: string;
     resolved?: { by: string; at: string; note: string; stale?: boolean } | null;

@@ -393,3 +393,6 @@ blockquote { margin: 6px 0 0; padding: 9px 12px; border-left: 3px solid var(--in
 .decided.bad { background: var(--bad-soft); color: var(--bad); }
 .decided.ask { background: var(--ask-soft); color: var(--ask); }
 .decided.ok { background: var(--info-soft); }
+.assistant summary { cursor: pointer; font-size: 12.5px; color: var(--text-2); }
+.assistant .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
+.assistant .check input { width: auto; margin-top: 3px; }

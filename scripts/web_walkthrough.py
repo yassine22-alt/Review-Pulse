@@ -8,6 +8,7 @@ It stops at the first step that does not behave, and fails if the browser report
 
 from __future__ import annotations
 
+import json
 import re
 import secrets
 import socket
@@ -30,6 +31,20 @@ from reviewpulse.synth.make_plan import make_plan  # noqa: E402
 from reviewpulse.synth.scenarios import SCENARIOS  # noqa: E402
 
 
+class Assisting(Scripted):
+    """The stand in also answers the assistant: one sentence the requirement supports and one nothing supports."""
+
+    external = False
+
+    def complete(self, system, user, schema):
+        if not system.startswith("You explain one finding"):
+            return super().complete(system, user, schema)
+        first = json.loads(user)["sources"][0]
+        said = " ".join(first["text"].split()[:8])
+        return {"statements": [{"text": said, "source": first["id"]},
+                               {"text": "This door complies with the code.", "source": first["id"]}]}
+
+
 def free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -44,7 +59,7 @@ def main(out: Path) -> None:
     rules = work / "office_rules.md"
     rules.write_bytes(Path(DOC).read_bytes())
 
-    app = create_app(work / "data", llm=lambda: Scripted(), workers=1)
+    app = create_app(work / "data", llm=lambda: Assisting(), workers=1)
     password = secrets.token_urlsafe(18)
     app.state.accounts.create_organisation("Demo Permit Office", "ada@example.test", "Ada Martin", password)
     port = free_port()
@@ -165,6 +180,17 @@ def main(out: Path) -> None:
         failing.get_by_role("button", name="Save assignment").click()
         expect(failing.get_by_role("button", name="Save assignment")).to_have_count(0, timeout=30000)
         shot("6b_assigned")
+        # a question is answered from the item's records; the unsupported sentence is held back and an objection becomes a note
+        failing.get_by_text("Ask about this finding").click()
+        failing.get_by_label("Your question").fill("The door looks wide enough to me. Why is it a correction?")
+        failing.get_by_label("I think this finding is wrong").check()
+        failing.get_by_role("button", name="Ask").click()
+        expect(failing.get_by_text("I cannot change a finding.")).to_be_visible(timeout=30000)
+        expect(failing.get_by_text("1 sentence was held back")).to_be_visible()
+        expect(failing.get_by_role("heading", name="Notes for the reviewer")).to_be_visible(timeout=30000)
+        expect(failing.locator(".decided")).to_have_text("Accepted")
+        failing.get_by_role("heading", name="Notes for the reviewer").scroll_into_view_if_needed()
+        shot("6c_assistant")
         # the reviewer decides requirements by hand: no model is needed, and the desk moves on to the next one
         page.get_by_role("tab", name="Requirements").click()
         left = page.locator(".runbar p strong").nth(1)
