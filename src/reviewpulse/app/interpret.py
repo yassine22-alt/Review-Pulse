@@ -76,7 +76,7 @@ def document(store: Store, pid: str) -> dict:
     full, clauses = split_cached(path, store.dir(pid) / "cache")
     return {"name": path.name, "text": full,
             "clauses": [{"id": c.id, "heading": c.heading, "text": c.text, "kind": c.kind, "start": c.start, "end": c.end,
-                         "scope": c.scope}
+                         "scope": c.scope, "lead": c.lead}
                         for c in clauses if c.kind not in SKIP_KINDS and len(c.text.strip()) > 15 and not _is_title(c)]}
 
 

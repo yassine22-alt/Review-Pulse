@@ -68,7 +68,7 @@ export interface Determination {
   state: "shown" | "correction" | "not_applicable" | "deferred"; by: string; at: string; note: string;
   evidence?: (NoteRef & { page?: number }) | null; stale?: string | null; parts?: { text: string; mark: "seen" | "missing" }[];
 }
-export interface Clause { id: string; heading: string; text: string }
+export interface Clause { id: string; heading: string; text: string; lead?: string }
 export interface Reading {
   status: "DRAFTED" | "UNRESOLVED"; reason?: string; plain?: string; readback?: string;
   plain_applies_when?: string; plain_unless?: string; notes?: string[];
