@@ -1,0 +1,10 @@
+{
+ "graded_by": "an AI assistant that also wrote the change, checked by no person; judged with both splitters' samples mixed, before the key files were opened",
+ "date": "2026-11-30",
+ "definition": "as M51: one requirement or one list item with enough of its lead in to be understood; not cut mid sentence; not two articles together; not page furniture; a whole non requirement counts as usable",
+ "usable": {
+  "AUTO": [1,2,3,8,9,10,11,12,13,14,15,16,17,18,19,20,24,28,30,31,32,34,35,36,38,39,40,45,48,49,50,53,54,58,59],
+  "CASA": [3,5,6,7,9,11,12,14,15,16,18,19,20,23,25,26,27,28,29,31,32,33,34,36,37,38,40,43,44,45,46,48,50,51,52,53,54,55,60]
+ },
+ "sampled": {"AUTO": 60, "CASA": 60}
+}
