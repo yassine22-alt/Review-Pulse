@@ -25,6 +25,13 @@ looks at.
 The cases are run by the same engine that checks drawings, so a case cannot say something the check would not do. Rules about
 routes and connections get no cases; the screen says so and approval works as before.
 
+## Changed before the first scored run
+
+I tried the first version of the generator on one rule. For a door the rule does not cover, the engine says "met", and a
+person would rightly say "does not apply": the three answers above would then block a correct rule. So a case has **two
+answers: this needs a correction, or nothing to correct** (plus cannot say). This makes the test below harder, since an error
+that only turns "met" into "does not apply" can no longer be caught, and such errors now count as changing nothing.
+
 ## The test, decided now
 
 A planted error test, with a reviewer who always answers as the **intended** rule would. This is the most the cases can do; it
