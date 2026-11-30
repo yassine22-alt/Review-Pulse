@@ -62,3 +62,11 @@ opened. The blinding is partial, as in M52: context shows which splitter made an
 
 One English and one French document. The judge is the AI assistant that wrote the change, checked by no person. Usable is not
 correct. The layout model's maker's benchmark is not reproduced here.
+
+## A change made before any run
+
+AUST's site refused the download (HTTP 403), and I did not try another way in. Left out as the plan says, the test would have no
+French document. **Before any splitter ran**, I added one in its place, taken from the same search results and not opened:
+**PLU**, the planning regulation of Anglet, from France's national planning portal
+(`data.geopf.fr/annexes/gpu/documents/DU_64024/...`). It is French but not Moroccan. It is cut to its first 80 pages like any
+long document (as is IE, which has 180). The measures and marks are unchanged.
