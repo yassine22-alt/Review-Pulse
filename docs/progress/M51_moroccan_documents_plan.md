@@ -68,3 +68,31 @@ Two addresses did not work (one "not found", one domain that does not resolve). 
 * **RGC** is taken from the Ministry of Justice's legal portal (`adala.justice.gov.ma`), which publishes the same decree,
   2-18-577.
 * RTCM and RPS came from the addresses above.
+
+## Results of part 1, first run (30 November, the splitter as it was)
+
+The sample numbers judged usable are in `benchmarks/morocco_split_m51.json`. Read by an AI assistant.
+
+| Document | Pages | Clauses made | Usable in the sample of 30 | Mark A (80%) | Time to split |
+| --- | --- | --- | --- | --- | --- |
+| ACC, accessibility guide | 65 | 158 | **3** (10%) | missed | 67 s |
+| RGC, construction decree | 62 | 138 | **16** (53%) | missed | 697 s |
+| RTCM, thermal decree | 23 | 134 | **7** (23%) | missed | 33 s |
+| RPS, seismic code | 134 | 1987 | **2** (7%) | missed | 242 s |
+
+**Mark A is missed on all four. Mark B is missed too.** What went wrong:
+
+* **Numbers in tables are damaged.** In the thermal decree, `≤ 0,75` comes out as `≤075 ,`: the decimal comma is moved away
+  from its number. A rule drafted from such a row could take 75 for 0.75. This is the most serious fault: a number check
+  against the clause's own text cannot see it.
+* **Words in table cells are glued together** (`Feuxdecirculation`, `SidiAbderrazak`).
+* **Contents pages become clauses** (16 of the 30 samples of the accessibility guide).
+* **List items are cut from their lead in**, and lead ins stand alone with no items ("Les portes intérieures accessibles doivent
+  avoir :").
+* **Table rows come without their column names** (most of the seismic code's sample is a list of communes and zone numbers).
+* Two documents have pages with no text to select (5, 2 and 6 pages in three of them): nothing of those pages is read.
+* One clause of the decree carries the Justice Ministry's page stamp.
+
+The running text of the decrees (whole articles) splits well. **As it is, the product is not ready to review against these
+documents**, and nothing about Moroccan requirements is claimed.
+

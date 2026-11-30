@@ -10,6 +10,7 @@ Several pages said "one person", "my labels" or "I judged". That was wrong. I co
 | `benchmarks/stpete_evidence_needs.json`, `benchmarks/austin_stpete_sheets.json` | [M31](progress/M31_what_each_item_needs.md) |
 | `benchmarks/austin_stpete_parts_judgements.json` and `..._m36.json` | [M32](progress/M32_part_by_part_and_vision.md), [M36](progress/M36_model_reads_more_plan.md) |
 | `benchmarks/vision_presence.json`, `benchmarks/vision_held_out.json` | [M32](progress/M32_part_by_part_and_vision.md), [M33](progress/M33_vision_held_out.md), [M35](progress/M35_visual_search_plan.md) |
+| `benchmarks/morocco_split_m51.json` | [M51](progress/M51_moroccan_documents_plan.md) |
 | `benchmarks/look_here_austin_check.json` (not blind) | [M49](progress/M49_look_here_in_the_app.md) |
 | `benchmarks/find_verify_key.json` | [M39](progress/M39_visual_search_whole_sheets_plan.md), [M41](progress/M41_find_then_verify_plan.md), [M42](progress/M42_legend_as_example_plan.md), [M43](progress/M43_calibrated_silence_plan.md), [M45](progress/M45_small_verifier_plan.md) |
 | The reading of unexpected rules in the checks test | [M44](progress/M44_checks_around_the_model_plan.md) |
