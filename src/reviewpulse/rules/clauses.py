@@ -40,8 +40,6 @@ class Clause:
     parent: str | None = None
     kind: str = "article"         # article | numbered | subitem | table_row | heading
     scope: str = ""               # the last heading above the clause ("Junctions and cavity closures"): what the clause is about
-    lead: str = ""                # what a reader needs beside the clause: the sentence introducing its list, or its column names
-    introduces: bool = False      # a short sentence or header row that only introduces what follows: not a requirement by itself
 
 
 PAGE_NUMBER_RE = re.compile(r"(?:page|p\.|seite|página)?\s*\d{1,4}(?:\s*(?:/|of|sur|von|de)\s*\d{1,4})?", re.I)
@@ -364,14 +362,6 @@ def _pdf_text(path: Path) -> tuple[str, list[tuple[int, int]], list[str]]:
         if _has_ruling(page):
             ruled.append(i)
     rows, unscanned = _find_tables(path, ruled)
-    contents = _contents_pages(per_page, rows, len(per_page))
-    if contents:                                        # their lines and rows are taken out; the other pages keep their text
-        parts = ["" if i in contents else part for i, part in enumerate(parts)]
-        off, pages = 0, []
-        for i, part in enumerate(parts):
-            pages.append((off, i))
-            off += len(part)
-        rows = [r for r in rows if r[0] not in contents]
     if unscanned:
         warnings.warn(f"{path.name}: tables on pages {unscanned[0]}-{unscanned[-1]} were not scanned (the limit is "
                       f"{TABLE_PAGE_BUDGET} pages with ruling lines, or a table reader did not answer); their text is still read as ordinary text", stacklevel=2)
@@ -718,8 +708,7 @@ def split_text(full: str, pages: list[tuple[int, int]] | None = None) -> list[Cl
                 s += len(full[s:e]) - len(full[s:e].lstrip())
                 e = s + len(text)
                 kind = "definition" if DEFINITION_RE.search(text) and not MODALS.search(text) else "paragraph"
-                # a digit alone ("item 5") is not an obligation; a sentence ending in a colon may introduce a list
-                if len(text) < 15 or not (MODALS.search(text) or kind == "definition" or text.endswith(":")):
+                if len(text) < 15 or not (MODALS.search(text) or kind == "definition"):    # a digit alone ("item 5") is not an obligation
                     continue
                 n += 1
                 clauses.append(Clause(id=_unique(f"P{n}", used, scope), heading=text[:120], text=text, page=_page_of(s, pages),
@@ -735,71 +724,7 @@ def split_text(full: str, pages: list[tuple[int, int]] | None = None) -> list[Cl
             c.parent = lead
         elif c.kind != "subitem":
             lead = c.id if c.text.rstrip().endswith(":") else None
-    return _carry_leads(clauses)
-
-
-LEAD_MAX_CHARS = 320            # a longer introducing text says things of its own: it stays a requirement as well
-
-
-def _carry_leads(clauses: list[Clause]) -> list[Clause]:
-    """Each list item carries the sentence that introduces its list, through nested lists. A short introducing sentence whose items
-    carry it is marked as introducing only. A sentence kept for ending in a colon, with no obligation and nothing under it, is
-    dropped again."""
-    by_id = {c.id: c for c in clauses}
-    nearest = None                                      # the last sentence ending in a colon, while only list items follow it
-    for c in clauses:                                   # in document order, so a parent's own lead is set before its items
-        if c.kind != "subitem":
-            nearest = c if c.text.rstrip().endswith(":") and c.kind not in ("table_header", "table_row") else None
-        elif nearest is not None:
-            held = by_id.get(c.parent) if c.parent else None
-            if held is None or held.start < nearest.start:      # an introduction closer than the part the item sits in
-                if nearest.parent is None and held is not None:
-                    nearest.parent = held.id                    # the chain up to that part is kept
-                c.parent = nearest.id
-        parent = by_id.get(c.parent) if c.kind == "subitem" and c.parent else None
-        if parent is None or parent is c or not parent.text.rstrip().endswith(":"):
-            continue
-        intro = " ".join(parent.text.split())
-        c.lead = f"{parent.lead} {intro}".strip()[-2 * LEAD_MAX_CHARS:]
-        parent.introduces = len(intro) <= LEAD_MAX_CHARS
-    return [c for c in clauses if not (c.kind == "paragraph" and c.text.rstrip().endswith(":") and not c.introduces
-                                       and not MODALS.search(c.text) and not any(x.parent == c.id for x in clauses))]
-
-
-CONTENTS_HEADING = re.compile(r"^\s*(?:sommaire|table des mati[èe]res|table of contents|contents|inhaltsverzeichnis|[íi]ndice)\s*$",
-                              re.I | re.M)
-PAGE_REF = re.compile(r"(?:\.{3,}|…|\s)\s*(\d{1,3})\s*$")
-DOT_LEADER = re.compile(r"(?:\.\s?){5,}\s*\d{1,3}\s*$")
-
-
-def _mostly_rising(numbers: list[int]) -> bool:
-    pairs = list(zip(numbers, numbers[1:]))
-    return len(set(numbers)) >= 3 and sum(a <= b for a, b in pairs) >= 0.8 * len(pairs)
-
-
-def _contents_pages(per_page: list[list[str]], rows: list[tuple], pages: int) -> set[int]:
-    """Pages that are a table of contents (0 based): near the front, and their lines or table rows end in page numbers that rise.
-    Such a page states no requirement."""
-    found = set()
-    front = max(12, pages // 6)
-    for i, blocks in enumerate(per_page[:front]):
-        lines = [ln.strip() for b in blocks for ln in str(b).splitlines() if ln.strip()]
-        if sum(bool(DOT_LEADER.search(ln)) for ln in lines) >= 5:
-            found.add(i)
-            continue
-        mine = [r[3] for r in rows if r[0] == i]
-        ends = [int(c) for row in mine for c in [row.split("|")[-1].strip()] if c.isdigit() and 0 < int(c) <= pages]
-        if len(mine) >= 6 and len(ends) >= 0.6 * len(mine) and _mostly_rising(ends):
-            found.add(i)
-            continue
-        refs = [int(m.group(1)) for ln in lines for m in [PAGE_REF.search(ln)]
-                if m and 0 < int(m.group(1)) <= pages and re.search(r"[^\W\d_]{3}", ln)]
-        refs += [int(ln) for ln in lines if ln.isdigit() and 0 < int(ln) <= pages]
-        headed = bool(CONTENTS_HEADING.search("\n".join(lines)))
-        share = 0.3 if headed else 0.6
-        if len(refs) >= 6 and len(refs) >= share * len(lines) and _mostly_rising(refs):
-            found.add(i)
-    return found
+    return clauses
 
 
 def _unique(cid: str, used: set[str], scope: str) -> str:
@@ -814,14 +739,6 @@ def _unique(cid: str, used: set[str], scope: str) -> str:
         k += 1
     used.add(cand)
     return cand
-
-
-def _columns(header: str, row: str) -> str:
-    """A table row beside its column names: each value after its column when both have as many cells, else the column names."""
-    names, values = [c.strip() for c in header.split("|")], [c.strip() for c in row.split("|")]
-    if len(names) == len(values) and len(names) > 1:
-        return "; ".join(f"{n}: {v}" for n, v in zip(names, values))
-    return f"[{header.strip()}]"
 
 
 def split_document(path: str | Path) -> tuple[str, list[Clause]]:
@@ -847,12 +764,12 @@ def split_document(path: str | Path) -> tuple[str, list[Clause]]:
                     header_of[tid], count[tid] = row, 0
                     full += row + "\n"
                     clauses.append(Clause(id=tid, heading=row[:120], text=row, page=pg, start=start, end=start + len(row),
-                                          parent=None, kind="table_header", introduces=True))
+                                          parent=None, kind="table_header"))
                     continue
             count[tid] += 1
             full += row + "\n"
             clauses.append(Clause(id=f"{tid} row {count[tid]}", heading=row[:120], text=row, page=pg, start=start,
-                                  end=start + len(row), parent=tid, kind="table_row", lead=_columns(header_of[tid], row)))
+                                  end=start + len(row), parent=tid, kind="table_row"))
         return full, clauses
     from . import readers
 
@@ -970,7 +887,7 @@ def _numbered_label(fmt: str, level: int, n: int, counters: dict, num_id: str) -
     return ".".join(str(x) for x in parts)
 
 
-SPLITTER_VERSION = "15"     # change it whenever the splitting rules change: cached splits are then ignored
+SPLITTER_VERSION = "14"     # change it whenever the splitting rules change: cached splits are then ignored
 
 
 def split_cached(path: str | Path, cache_dir: str | Path) -> tuple[str, list[Clause]]:
