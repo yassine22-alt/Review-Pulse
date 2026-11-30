@@ -64,3 +64,9 @@ Above I wrote "Fuchs and others" for the paper on turning building regulations i
 S1474034624003835). I had only read an excerpt, which did not show its authors. The paper is cited by its address; the
 author names are not confirmed.
 
+
+## A limit seen before the run
+
+A trial of the script on a tiny made up PDF showed that the blinding is only partial: an entry of the new splitter often shows
+its introducing sentence or column names on a line of their own, so the judge can often tell which splitter made it. The
+definition of usable is applied to what is shown either way. The comparison should be read with that in mind.
