@@ -1,0 +1,59 @@
+# M52: requirements that can be read on their own (plan, written before the code)
+
+Written 30 November 2026. **When this page is committed, no code of this change exists and neither held out document has been
+downloaded or opened.** I have seen their addresses and short search result snippets. The marks are not edited after the first
+run; any departure is written as one.
+
+## Why
+
+Everything after the splitter depends on it. On four official Moroccan documents ([M51](M51_moroccan_documents_plan.md)) only
+7% to 53% of sampled clauses could be used: list items without the sentence that introduces them, lead ins without their items,
+contents pages taken for requirements, and table rows without column names. None of these is particular to Morocco.
+
+Work that turns regulations into rules makes each item of a list a requirement of its own and attaches the introducing phrase
+to it (Fuchs and others, building regulations, ScienceDirect S1474034624003835). Document work gives each passage the path of
+its parents (Hi-SCCG, Scientific Reports 2026). A table is read best when related cells sit close together (arXiv 2610.24798).
+
+## The change, general, no model
+
+1. **Lead ins:** a list item carries the sentence that introduces its list. A lead in whose items follow is not offered as a
+   requirement of its own.
+2. **Contents pages:** lines of a table of contents are not requirements.
+3. **Table rows:** a row carries its column names ("column: value"), when the table has a header row.
+
+## Documents for the test
+
+| Short name | Address | Role |
+| --- | --- | --- |
+| CASA | `auc.ma/wp-content/uploads/2022/05/RG-1.pdf` | held out |
+| AUTO | `mhpv.gov.ma/wp-content/uploads/2021/11/Guide-Autoconstruction.pdf` | held out |
+| ACC, RGC, RTCM, RPS | as in M51 | development: I have read their samples, so their figures prove nothing |
+
+A held out document that cannot be downloaded is reported and left out.
+
+## Measures and marks
+
+For each held out document, the splitter before this change and after it each give their clauses. From each, 30 are drawn with
+seed 20261201 and judged **usable or not** by the definition of M51 (one requirement or one list item with enough of its lead
+in to be understood; not cut; not two articles together; not page furniture). All samples of a document are judged together in a
+mixed order, without being told which splitter made which.
+
+| Mark | Needed | On |
+| --- | --- | --- |
+| A. Usable after the change | at least **70%** | each held out document |
+| B. Better than before | at least **20 points** more usable, or A already met before and not worse | each held out document |
+| C. Nothing lost | at least **97%** of the distinct words of the old clauses that are not contents lines are still in some new clause | each document, all six, by a program |
+| D. Nothing else broken | all tests pass | |
+
+70% and not the 80% of M51: I do not know that the change is enough for 80%, and I would rather learn how far it goes than set a
+mark to be argued with.
+
+* **If A to D are met on both:** the change stays.
+* **If A or B is missed:** the change stays only if B's direction holds (not worse) on both, and the page says what still fails.
+* **If C or D is missed:** the change is not kept as it is.
+
+## Limits
+
+Two held out French documents from Moroccan public bodies; no English one (the English documents I have were all split during
+earlier work). The judge is an AI assistant, checked by no person, and wrote the change: judging mixed and unlabelled reduces
+but does not remove that. Usable is not the same as correct.
