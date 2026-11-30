@@ -81,3 +81,37 @@ every rule before it runs, which this test does not count.
 ([M12](M12_checklist_benchmark.md) to [M15](M15_evidence_in_the_drawings.md), other code); the three missed lines are missed
 with and without the checks. The labels and the reading of the unexpected rules are by AI, and the checklists were used while
 the checks were being built, so this is not a test on unseen documents.
+
+## Results for the larger model (added 30 November)
+
+`Qwen/Qwen2.5-32B-Instruct` on one cluster GPU, both sides in one job of 45 minutes (job 6078326), sharing one answer cache.
+The same 301 lines; no model call failed.
+
+| | `qwen2.5:7b`, checks on | checks off | 32B, checks on | checks off |
+| --- | --- | --- | --- | --- |
+| Right rules, of 10 | 7 | 7 | 8 | 9 |
+| Wrong rules on those lines | 0 | 0 | 0 | 0 |
+| **Bad rules** (after reading each) | **2** | **12** | **11** | **92** |
+| Rules that only check a mention (counted apart) | 20 | 22 | 18 | 64 |
+
+| Mark | Needed | Got | |
+| --- | --- | --- | --- |
+| A, 32B: bad rules with checks at most half of without | 46 or fewer | 11 | **met** |
+| B, 32B: the checks cost at most 1 right rule | at most 1 | 1 (Berkeley item 2, refused by grounding) | **met** |
+| C: 32B with checks writes at least 2 more right rules than the 7B, with no more bad rules | 9 or more, and at most 2 bad | 8 right, 11 bad | **missed** |
+
+All 93 distinct unexpected rules of the 32B were read by an AI assistant. One was moved out of the bad ones, the same stair width
+sentence as for the 7B. Examples of the others: "foyers over 60 square feet must have an outlet" became "every entry is larger
+than 5.57 square metres"; "75% high efficiency lighting" became "window area is at least 75% of floor area"; a signature
+statement of an application form became a rule about the drawing's dimensions.
+
+**What this shows, on these four checklists.**
+
+* **A larger model is not a safer one.** Without the checks it wrote 92 bad rules against 12 for the small model: it was far more
+  willing to turn any sentence into some rule.
+* **The checks matter more the more capable the model is.** They stopped 81 of the 92 bad rules of the large model and 10 of the
+  12 of the small one, at the price of one right rule on the large model and none on the small.
+* **The checks are not enough on their own.** 11 bad rules still passed them with the large model, which is why a person approves
+  every rule before it runs.
+* **The product keeps the small local model.** With checks it wrote one right rule fewer than the large one, and 2 bad rules
+  against 11.

@@ -46,3 +46,18 @@ nothing. The rule is now: thresholds are tried from the strictest **that accepts
 bound needs with none wrong** (7 for 30% at 90%), downwards, stopping at the first that fails. I found this while writing the
 scorer, before any result had been brought back. One more weakness I saw then: if nothing is shown at all, mark C can be met
 by silence alone. Marks A and B then fail, so the method cannot pass that way.
+
+## Results (added 30 November, after the run)
+
+On the 3276 calibration questions (513 of them right), the rule chose a threshold of 0.037 for the 32B model: 364 answers pass
+it, 97 of them wrong.
+
+| Mark | Needed | Got | |
+| --- | --- | --- | --- |
+| A. Shown tiles that are right | at least 70% | 74% (39 shown) | met |
+| B. A right tile shown, drawn only | at least 50% | 88% | met |
+| C. Better than the model's plain yes | 5 points more precise, or repairs a miss | 74% against 82%; nothing to repair | **missed** |
+
+**Missed: the threshold stays out.** It showed more right places (88% against 82%) but less precisely, and was less often
+silent for absent things (83% against 91%). The model's own yes was already stricter than the bound asked for. Probabilities
+of the model's yes were mostly near 0 or 1, and a threshold set on the older, hand chosen areas did not improve on them here.

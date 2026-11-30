@@ -92,3 +92,26 @@ the cluster. **A departure:** the key lists, per object, the tiles that hold it,
 them, instead of boxes from which tiles are worked out. It settles 17 drawn only queries and 23 absent ones. It was written
 while the job waited or ran; no answer or score had been seen. Structural, detail and form pages were looked at only in
 overview where they hold none of the listed things; their plans are marked unclear for windows and doors.
+
+## Results (added 30 November, after the run)
+
+Cluster job 6077372, scored by `scripts/find_verify_score.py` (committed before any result was brought back). **This replaces
+the status above.** A hit is a right tile among the first 3 of all tiles of the set (144 or 400).
+
+| Queries | How many | Visual search | Chance | Today's text search |
+| --- | --- | --- | --- | --- |
+| **Drawn only (the ones that count)** | 17 | **71%** | 8% | 35% |
+| Named | 9 | 78% | 16% | 56% |
+
+| Mark, drawn only | Needed | Got | |
+| --- | --- | --- | --- |
+| A. A right tile among the first 3 | at least 50% | 71% | met |
+| B. Above chance | at least 25 points | 63 points | met |
+| C. Above the text search | at least 25 points | 35 points | met |
+
+**All three marks are met.** In the first 5 it is 82%, in the first 10, 88% (these decide nothing). The text of the set without
+selectable words was read with the app's text reader, as planned. Drawn only misses in the first 3: the bathroom fan (both
+sets), a bed, a washer and dryer, a north arrow.
+
+**Limits.** Two residential sets in English, 17 queries: one query is 6 points. The key was made by an AI assistant and checked
+by nobody. Search alone still returns 3 places for a thing that is not there.

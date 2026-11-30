@@ -35,3 +35,7 @@ Against M41's own figures on the same queries, all three:
 
 The same sets and key as M41. It depends on the first box being near the thing: a thing seen in the wrong place cannot be
 confirmed there, even if it is elsewhere in the tile.
+
+## Status
+
+30 November: **no result.** The job is waiting in the cluster queue.

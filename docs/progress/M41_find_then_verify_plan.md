@@ -59,3 +59,30 @@ No page has been keyed and no model has run on the new sets when this section is
   made this change; the rule does not depend on what is on them.
 * **The script** is `scripts/find_verify_cluster.py` as committed with this section. It also records the model's probability
   of "yes" ([M43](M43_calibrated_silence_plan.md)). The demonstration set is run in the same job and counts for nothing.
+
+## Results (added 30 November, after the run)
+
+The same job. `Qwen/Qwen3-VL-32B-Instruct` was asked about the first 10 tiles of each query. All 9716 questions of the job were
+answered, none failed.
+
+| Mark | Needed | Got | |
+| --- | --- | --- | --- |
+| A. A right tile among those shown (17 drawn only queries) | at least 50% | **82%** (14) | met |
+| B. Shown tiles that are right (34 shown) | at least 70% | **82%** | met |
+| C. Nothing shown for an object the set does not hold (23 queries) | at least 70% | **91%** (21) | met |
+| D. Not more than 10 points under search alone (71%) | at least 61% | 82% | met |
+
+**All four marks are met.** Checking did two things at once. It found more than the search's own first 3 (82% against 71%),
+because it can reach a right tile further down the first 10. And it mostly said nothing for things that are not there, where
+search alone always returns 3 places.
+
+**A stricter count I added after seeing the results:** objects' uncertain places are left out of the pools by the plan. Counting
+every uncertain tile that was shown as wrong instead changes B to 80% (one such tile); A and C do not change. Seven objects
+for which the key knows only uncertain places are in neither test.
+
+**What the plan says follows:** the app may show these places as "picture search: look here", with the box, labelled as a
+suggestion that can be wrong, never as evidence that a requirement is met, and never in a verdict or the correction list unless
+a reviewer adds it. It runs as a separate GPU job whose results the app imports. **Not built yet.**
+
+**Limits.** Two residential sets in English. About one shown place in five is wrong. 2 of 23 absent objects still got a place.
+The counts are small. The key was made by an AI assistant and checked by nobody. No reviewer has tried the suggestions.

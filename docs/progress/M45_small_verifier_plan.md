@@ -24,3 +24,24 @@ calibration questions.
 
 The same limits as M41 to M43. A model that fits a smaller card is not thereby fast enough for an office; time per question is
 reported.
+
+## Results (added 30 November, after the run)
+
+`Qwen/Qwen3-VL-8B-Instruct`, job 6078327, same tiles, questions, key and scorer. All 9716 questions answered.
+
+| | 32B | 8B |
+| --- | --- | --- |
+| M41 A, right tile shown (drawn only) | 82% | 65% |
+| M41 B, shown tiles right | 82% | 82% |
+| M41 C, silent for absent | 91% | 83% |
+| M41, all four marks | met | **met** (D narrowly: 65% against at least 61%) |
+| M42 legend picture: F1 gain over name; precision | +32 points; 53% | **+9 points (needed 10); 40% (needed 50%)** |
+| M43 threshold | 0.037 | none qualified: shows nothing |
+
+| Mark of this page | Needed | Got | |
+| --- | --- | --- | --- |
+| Small enough: M41 A and B each at most 10 points under the 32B | A at least 72% | 65% (B: 82%) | **missed** |
+
+**The small model passes find then verify, but is not "small enough" by the mark set for it:** it shows a right place for 18
+points fewer of the things looked for. What it shows is as often right. It failed the legend and threshold marks. The whole job
+took 18 minutes against 44 for the 32B (questions asked 16 at a time; this is not the wait of one reviewer).
