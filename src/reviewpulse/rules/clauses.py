@@ -116,10 +116,21 @@ def _captions(page) -> list[tuple[float, float, str, bool]]:
     return sorted(out)
 
 
-def _rows_of(tab) -> list[str]:
+def _rows_of(tab, words: list) -> list[str]:
+    """The rows of a table, each cell made from the page's own words whose middle lies in it, in the document's reading order.
+    The table finder's own cell text moves a decimal comma that sits a little lower onto a line of its own ("0,75" came out as
+    "075 ,") and loses spaces between words, so a number or a name in a table could be read wrong."""
     rows = []
-    for cells in tab.extract():
-        cells = [re.sub(r"\s+", " ", c).strip() for c in cells if c and c.strip()]
+    for row in tab.rows:
+        cells = []
+        for cell in row.cells:
+            if cell is None:                                   # merged into a neighbour
+                continue
+            x0, y0, x1, y1 = cell
+            mine = [w for w in words if x0 <= (w[0] + w[2]) / 2 < x1 and y0 <= (w[1] + w[3]) / 2 < y1]
+            text = " ".join(w[4] for w in sorted(mine, key=lambda w: (w[5], w[6], w[7]))).strip()
+            if text:
+                cells.append(text)
         if cells:
             rows.append(" | ".join(cells))
     return rows
@@ -200,8 +211,9 @@ def _tables_for_pages(path: str, pages: list[int]) -> list[tuple[int, int, int, 
                 loose_rows = _whitespace_rows(page, clip)
                 if loose_rows:
                     loose.append((name, loose_rows))
+            words = page.get_text("words") if tabs else []
             for t, tab in enumerate(tabs):
-                for r, row in enumerate(_rows_of(tab)):
+                for r, row in enumerate(_rows_of(tab, words)):
                     out.append((i, t, r, row, named.get(t)))
             for k, (name, loose_rows) in enumerate(loose, len(tabs)):
                 for r, row in enumerate(loose_rows):
@@ -875,7 +887,7 @@ def _numbered_label(fmt: str, level: int, n: int, counters: dict, num_id: str) -
     return ".".join(str(x) for x in parts)
 
 
-SPLITTER_VERSION = "13"     # change it whenever the splitting rules change: cached splits are then ignored
+SPLITTER_VERSION = "14"     # change it whenever the splitting rules change: cached splits are then ignored
 
 
 def split_cached(path: str | Path, cache_dir: str | Path) -> tuple[str, list[Clause]]:

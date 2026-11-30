@@ -96,3 +96,13 @@ The sample numbers judged usable are in `benchmarks/morocco_split_m51.json`. Rea
 The running text of the decrees (whole articles) splits well. **As it is, the product is not ready to review against these
 documents**, and nothing about Moroccan requirements is claimed.
 
+
+## One fix after the first run: table cells
+
+The damaged numbers and glued words came from the table library's own cell text: a decimal comma that sits a little lower in
+the PDF was put on a line of its own, and spaces between words were dropped. Cells are now made from the page's own words
+whose middle lies in the cell, in the PDF's reading order. On the damaged rows of the thermal decree every figure now reads as
+printed (`0.75`, where it was `075 .`). On a few pages of a large English document (UK fire safety volume) cells that were glued
+together now read with their spaces, so the fault was there too and had not been measured. The 1614 tests pass. **The mark A
+figures above are not measured again**, and the other causes (contents pages, list items without their lead in, table rows
+without column names) are not fixed.
