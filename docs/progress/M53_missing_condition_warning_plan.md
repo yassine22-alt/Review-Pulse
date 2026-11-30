@@ -48,3 +48,10 @@ The detector's words are written above and not changed after the first run.
 French only in this test (the held out documents are French). The judge is the AI assistant that wrote the detector's word
 list, checked by no person; judging before running the detector reduces that bias and does not remove it. The test says whether
 the warning finds sentences with conditions, not whether a reviewer then fixes the rule.
+
+## A change before the sample is drawn
+
+[M52](M52_self_contained_requirements_plan.md) missed its marks and its change was removed. The sample of this test is
+therefore drawn from the requirements offered by the splitter **as it is now** (without that change), on the same two documents.
+Their M52 samples have been read; the detector's words, written above before that reading, are not changed.
+

@@ -1,0 +1,65 @@
+{
+ "AUTO": {
+  "clauses before": 126,
+  "after": 126,
+  "offered before": 117,
+  "offered after": 116,
+  "contents pages": [
+   9
+  ],
+  "C words kept": 1.0,
+  "seconds": 417
+ },
+ "ACC": {
+  "clauses before": 158,
+  "after": 88,
+  "offered before": 153,
+  "offered after": 84,
+  "contents pages": [
+   6,
+   7
+  ],
+  "C words kept": 1.0,
+  "seconds": 193
+ },
+ "RGC": {
+  "clauses before": 138,
+  "after": 142,
+  "offered before": 125,
+  "offered after": 124,
+  "contents pages": [],
+  "C words kept": 1.0,
+  "seconds": 1185
+ },
+ "RTCM": {
+  "clauses before": 134,
+  "after": 136,
+  "offered before": 116,
+  "offered after": 118,
+  "contents pages": [],
+  "C words kept": 1.0,
+  "seconds": 46
+ },
+ "RPS": {
+  "clauses before": 1987,
+  "after": 1934,
+  "offered before": 1848,
+  "offered after": 1786,
+  "contents pages": [
+   10,
+   11,
+   12
+  ],
+  "C words kept": 1.0,
+  "seconds": 116
+ },
+ "CASA": {
+  "clauses before": 184,
+  "after": 186,
+  "offered before": 180,
+  "offered after": 176,
+  "contents pages": [],
+  "C words kept": 1.0,
+  "seconds": 426
+ }
+}

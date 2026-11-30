@@ -131,12 +131,15 @@ phrase attached** ([building regulation parsing](https://www.sciencedirect.com/s
 each passage the path of its parents restores what it refers to ([Hi-SCCG](https://www.nature.com/articles/s41598-026-58930-z.pdf));
 models recover table facts better when related cells sit close together ([table serialization](https://arxiv.org/html/2610.24798)).
 
-**What we built.** List items carry their introducing sentence, nearest first; table rows carry their column names; contents pages
-are recognised by page numbers that rise near the front. The original words and their positions are unchanged, so every quote
-still points into the source.
+**What we tried.** List items carried their introducing sentence, table rows their column names, and contents pages were
+recognised by page numbers that rise near the front, with the original words and positions unchanged.
 
 **Test ([M52](progress/M52_self_contained_requirements_plan.md)):** pass marks pushed first; two documents we had not opened;
-the old and new splitter's samples mixed and judged without knowing which is which. **Not run yet.**
+the old and new splitter's samples mixed, judged (the blinding only partial, as written before the run), and the judgements
+committed before the keys were opened. Usable: 60% against 57%, and 67% against 63%. **Missed, and, by the rule set before
+the run, removed.** Nothing had been lost (every word kept on six documents). Reading the failures showed why: most were lists
+introduced without a colon, sentences pointing back to something not shown, and page headers inside clauses. Punctuation is not
+where the structure is; the next attempt will take it from the page layout, on new documents.
 
 ## 6. What we are working on next, and why
 
@@ -167,4 +170,4 @@ comparable with ours. Earlier notes on related work: [related_work.md](related_w
 | [M46](progress/M46_look_again_closer_plan.md) | Look again, closer | not run |
 | [M50](progress/M50_worked_cases_plan.md) | Worked cases before approval | two marks met, case count missed |
 | [M51](progress/M51_moroccan_documents_plan.md) | Official Moroccan documents | part 1 missed; parts 2 and 3 open |
-| [M52](progress/M52_self_contained_requirements_plan.md) | Self contained requirements | not run yet |
+| [M52](progress/M52_self_contained_requirements_plan.md) | Self contained requirements | missed; removed |

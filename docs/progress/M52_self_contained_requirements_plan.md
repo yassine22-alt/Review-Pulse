@@ -76,3 +76,40 @@ definition of usable is applied to what is shown either way. The comparison shou
 The first start spent more than half an hour on CASA, a scan, without finishing: its OCR ran once for each splitter although
 both read scanned pages the same way. The script now reads each scanned page once for both, keeps it for a rerun, and takes
 CASA last. No sample had been made. The measures and marks are unchanged.
+
+## Results (30 November, after the run): missed, and the change is removed
+
+The samples were judged with both splitters' entries mixed, and the judgements were committed before the key files were opened
+(`benchmarks/self_contained_m52_judgements.json`). The run's counts are in `benchmarks/self_contained_m52_summary.json`.
+
+| Held out document | Old splitter usable | New splitter usable | A (70%) | B (20 points better) |
+| --- | --- | --- | --- | --- |
+| AUTO | 18 of 30 (60%) | 17 of 30 (57%) | missed | missed |
+| CASA | 20 of 30 (67%) | 19 of 30 (63%) | missed | missed |
+
+| Mark | Result |
+| --- | --- |
+| C. Nothing lost, all six documents | **met**: every counted word kept on all six |
+| D. All tests pass | met when the change was committed (1625 passed) |
+
+**As the plan says:** with A or B missed, the change stays only if it is not worse on both documents. It is lower by one
+entry on each, which the samples cannot tell apart from no difference. The rule was set before the run, so **the change is
+removed** from the product (it remains in the history, commit `fac40b8`; the script runs at commit `da2b0a4`). The table cell fix
+of [M51](M51_moroccan_documents_plan.md) was a separate change and stays.
+
+**Why it did not help here.** The introducing sentences I handled are the ones ending in a colon. In these two documents most
+failures were something else:
+
+* list items and procedure steps whose list is introduced **without** a colon, or by a heading;
+* sentences that point back ("Celui-ci", "Elle", "Cette déclaration") with their antecedent not shown;
+* running page headers inside the text of a clause;
+* long advisory prose with several topics in one entry;
+* fragments of cost tables without the line saying what is charged.
+
+**What changes:** the next attempt should take the structure from the page layout (indentation, bullet position, headings),
+not from punctuation, and remove running headers inside text blocks. It needs new held out documents, since these two are
+now read.
+
+
+**In the history:** the code of the removal is in commit `2e64a4a`, whose message names only the plan of M54: the removal was
+already staged when that plan was committed. The tests ran on that code right after (1621 passed).

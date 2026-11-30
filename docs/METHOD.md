@@ -151,6 +151,6 @@ visual search on whole sets), and each is still from a few documents.
 | Worked cases, planted errors (M50) | `python scripts/worked_cases_eval.py` (seed 20261130, about 2 minutes on 14 processes) |
 | Find then verify scoring (M39 to M43) | `python scripts/find_verify_score.py <pack> <results>` after `find_verify_pack.py` and the GPU job |
 | Moroccan documents, splitting (M51) | `scripts\run_m51_split_laptop.cmd` (documents downloaded from the addresses on the page; not committed) |
-| Self contained requirements (M52) | `scripts\run_m52_laptop.cmd` |
+| Self contained requirements (M52, removed) | at commit `da2b0a4`: `scripts\run_m52_laptop.cmd` |
 
 Drawings and requirement documents are not redistributed; each page gives their source.
