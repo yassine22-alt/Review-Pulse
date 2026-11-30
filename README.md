@@ -1,6 +1,11 @@
 # ReviewPulse
 
+![ReviewPulse](docs/brand/reviewpulse-mark.svg)
+
 **Reviews plans against the requirements that apply to them, and shows its evidence.**
+
+The interface is in French with an English switch. The product does not know or certify Moroccan law, and its measured results come from English
+language drawing sets and documents ([the first run on Moroccan documents](docs/progress/M51_moroccan_documents_plan.md) missed its marks).
 
 An architect, engineer or reviewer gives ReviewPulse a plan (a vector PDF, DXF, DWG, SVG or a supported scan) and the documents
 that set the requirements (a building code, a brief, a client specification, in PDF, Word, Markdown or text). ReviewPulse reads

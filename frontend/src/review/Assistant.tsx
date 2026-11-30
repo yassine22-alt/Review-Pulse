@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ItemActions } from "./Findings";
 import type { Item } from "./types";
+import { t, tn } from "../i18n";
 
 export interface Answer {
   statements: { text: string; quote: string; source: { id: string; kind: string; label: string } }[];
@@ -17,7 +18,7 @@ export function Assistant({ item, actions }: { item: Item; actions: ItemActions 
   useEffect(() => { setAnswer(null); setQuestion(""); setObjects(false); setProblem(""); }, [item.key]);
   return (
     <details className="assistant">
-      <summary>Ask about this finding</summary>
+      <summary>{t("Ask about this finding")}</summary>
       <form className="why" onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -25,12 +26,12 @@ export function Assistant({ item, actions }: { item: Item; actions: ItemActions 
         try { setAnswer(await actions.ask(item, question, objects)); } catch (x) { setProblem((x as Error).message); }
         setBusy(false);
       }}>
-        <label>Your question
-          <small className="muted">Answered only from this finding, its requirement and notes on the drawings. It cannot change the finding.</small>
+        <label>{t("Your question")}
+          <small className="muted">{t("Answered only from this finding, its requirement and notes on the drawings. It cannot change the finding.")}</small>
           <input required maxLength={600} value={question} onChange={(e) => setQuestion(e.target.value)} /></label>
         <label className="check"><input type="checkbox" checked={objects} onChange={(e) => setObjects(e.target.checked)} />
-          I think this finding is wrong: keep my words as a note for the reviewer</label>
-        <div className="row"><button className="primary" disabled={busy || !question.trim()}>{busy ? "Reading the records" : "Ask"}</button></div>
+          {t("I think this finding is wrong: keep my words as a note for the reviewer")}</label>
+        <div className="row"><button className="primary" disabled={busy || !question.trim()}>{busy ? t("Reading the records") : t("Ask")}</button></div>
       </form>
       {problem && <p className="notice-line" role="alert">{problem}</p>}
       {answer && (
@@ -41,13 +42,13 @@ export function Assistant({ item, actions }: { item: Item; actions: ItemActions 
               <li key={i}><span>{s.text}</span><small>{s.source.label}: “{s.quote}”</small></li>
             ))}
           </ul>
-          {answer.held_back > 0 && <p className="muted small">{answer.held_back} sentence{answer.held_back === 1 ? " was" : "s were"} held
-            back because the records did not support {answer.held_back === 1 ? "it" : "them"}.</p>}
+          {answer.held_back > 0 && <p className="muted small">{tn(answer.held_back, "{n} sentence was held back because the records did not support it.",
+            "{n} sentences were held back because the records did not support them.")}</p>}
         </div>
       )}
       {(item.objections?.length ?? 0) > 0 && (
         <>
-          <h4>Notes for the reviewer</h4>
+          <h4>{t("Notes for the reviewer")}</h4>
           <ul className="facts">{item.objections!.map((o, i) => <li key={i}><span>{o.text}</span><small>{o.by}</small></li>)}</ul>
         </>
       )}

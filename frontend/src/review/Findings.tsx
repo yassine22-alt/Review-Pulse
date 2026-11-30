@@ -3,10 +3,11 @@ import { FAMILY, roomsOf, SEVERITY } from "./filters";
 import { plainEvidence } from "./plain";
 import { Assistant, type Answer } from "./Assistant";
 import type { CorrectionList, Item, SheetView, View } from "./types";
+import { t } from "../i18n";
 
 export const TONE: Record<string, string> = { revision_required: "bad", information_requested: "ask" };
 export const toneOf = (i: Item) => TONE[i.status] ?? "ok";
-const DONE: Record<string, string> = { accept: "Accepted", edit: "Edited", drop: "Dismissed" };
+const done = (action: string) => ({ accept: t("Accepted"), edit: t("Edited"), drop: t("Dismissed") }[action] ?? action);
 
 export interface ItemActions {
   decide: (item: Item, action: "accept" | "edit" | "drop" | "reset", wording?: string, reason?: string) => Promise<void>;
@@ -41,16 +42,16 @@ export function Findings({ view, list, located, selected, opened, canDecide, peo
   if (!list.items.length) {
     return (
       <div className="blank">
-        <h3>No corrections to show</h3>
+        <h3>{t("No corrections to show")}</h3>
         <p>{list.uncovered_clauses > 0
-          ? `${list.uncovered_clauses} requirements are still undecided. Decide them in the Requirements tab. An empty list does not mean the plans comply.`
-          : "The checks that ran raised no correction. This covers only the requirements that were checked."}</p>
+          ? t("{n} requirements are still undecided. Decide them in the Requirements tab. An empty list does not mean the plans comply.", { n: list.uncovered_clauses })
+          : t("The checks that ran raised no correction. This covers only the requirements that were checked.")}</p>
       </div>
     );
   }
   return (
     <>
-      <div className="meter" role="group" aria-label="Filter by status">
+      <div className="meter" role="group" aria-label={t("Filter by status")}>
         <div className="bar">
           {statuses.map((s) => {
             const n = list.items.filter((i) => i.status === s).length;
@@ -58,42 +59,42 @@ export function Findings({ view, list, located, selected, opened, canDecide, peo
           })}
         </div>
         <div className="filters">
-          <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All {list.items.length}</button>
+          <button aria-pressed={filter === "all"} onClick={() => setFilter("all")}>{t("All")} {list.items.length}</button>
           {statuses.map((s) => {
             const mine = list.items.filter((i) => i.status === s);
             return (
               <button key={s} aria-pressed={filter === s} onClick={() => setFilter(s)}>
-                <b className={`dot ${TONE[s] ?? "ok"}`} />{mine[0].status_label} {mine.length}
+                <b className={`dot ${TONE[s] ?? "ok"}`} />{t(mine[0].status_label)} {mine.length}
               </button>
             );
           })}
         </div>
         <div className="picks">
           {options.severity.length > 1 && (
-            <select aria-label="Filter by severity" value={picks.severity} onChange={(e) => setPicks({ ...picks, severity: e.target.value })}>
-              <option value="">Any severity</option>
-              {options.severity.map((v) => <option key={v} value={v}>{SEVERITY[v === "none" ? "" : v] ?? v}</option>)}
+            <select aria-label={t("Filter by severity")} value={picks.severity} onChange={(e) => setPicks({ ...picks, severity: e.target.value })}>
+              <option value="">{t("Any severity")}</option>
+              {options.severity.map((v) => <option key={v} value={v}>{t(SEVERITY[v === "none" ? "" : v] ?? v)}</option>)}
             </select>
           )}
           {options.family.length > 1 && (
-            <select aria-label="Filter by rule family" value={picks.family} onChange={(e) => setPicks({ ...picks, family: e.target.value })}>
-              <option value="">Any rule family</option>
-              {options.family.map((v) => <option key={v} value={v}>{FAMILY[v] ?? v}</option>)}
+            <select aria-label={t("Filter by rule family")} value={picks.family} onChange={(e) => setPicks({ ...picks, family: e.target.value })}>
+              <option value="">{t("Any rule family")}</option>
+              {options.family.map((v) => <option key={v} value={v}>{t(FAMILY[v] ?? v)}</option>)}
             </select>
           )}
           {options.room.length > 0 && (
-            <select aria-label="Filter by room" value={picks.room} onChange={(e) => setPicks({ ...picks, room: e.target.value })}>
-              <option value="">Any room</option>
+            <select aria-label={t("Filter by room")} value={picks.room} onChange={(e) => setPicks({ ...picks, room: e.target.value })}>
+              <option value="">{t("Any room")}</option>
               {options.room.map((v) => <option key={v} value={v}>{v}</option>)}
             </select>
           )}
         </div>
         {shown.length < list.items.length && (
-          <p role="status">Showing {shown.length} of {list.items.length}.{" "}
-            <button className="link" onClick={() => { setFilter("all"); setPicks({ severity: "", family: "", room: "" }); }}>Show all</button></p>
+          <p role="status">{t("Showing {shown} of {total}.", { shown: shown.length, total: list.items.length })}{" "}
+            <button className="link" onClick={() => { setFilter("all"); setPicks({ severity: "", family: "", room: "" }); }}>{t("Show all")}</button></p>
         )}
-        <p>{left === 0 ? "Every item has your decision." : `${left} of ${list.items.length} still need your decision.`}
-          {list.uncovered_clauses > 0 && ` ${list.uncovered_clauses} requirements are still undecided.`}</p>
+        <p>{left === 0 ? t("Every item has your decision.") : t("{left} of {total} still need your decision.", { left, total: list.items.length })}
+          {list.uncovered_clauses > 0 && ` ${t("{n} requirements are still undecided.", { n: list.uncovered_clauses })}`}</p>
       </div>
       <ol className="cards">
         {shown.map((item) => (
@@ -104,10 +105,10 @@ export function Findings({ view, list, located, selected, opened, canDecide, peo
       </ol>
       {list.deferred.length > 0 && (
         <section className="aside-list">
-          <h4>Deferred submittals</h4>
+          <h4>{t("Deferred submittals")}</h4>
           {list.deferred.map((d) => (
             <p key={d.clause}>{d.quote} <em>{d.citation}</em>
-              {canDecide && <button className="link" onClick={() => actions.restore(d.clause)}>Bring back</button>}</p>
+              {canDecide && <button className="link" onClick={() => actions.restore(d.clause)}>{t("Bring back")}</button>}</p>
           ))}
         </section>
       )}
@@ -134,21 +135,21 @@ function Card({ sheets, item, open, located, seen, canDecide, people, editing, s
       <button className="head" aria-expanded={open} onClick={() => onSelect(item.key)}>
         <span className="num">{item.n ?? "x"}</span>
         <span className="sum">
-          <span className="line"><strong>{item.status_label}</strong><em>{item.citation}</em></span>
+          <span className="line"><strong>{t(item.status_label)}</strong><em>{item.citation}</em></span>
           <span className="quote-short">{item.decided_by ? item.wording : item.quote}</span>
         </span>
-        {item.followup?.resolved && !item.followup.resolved.stale && <span className="decided ok">Resolved</span>}
-        {state !== "pending" && <span className={`decided ${state}`}>{DONE[state]}</span>}
+        {item.followup?.resolved && !item.followup.resolved.stale && <span className="decided ok">{t("Resolved")}</span>}
+        {state !== "pending" && <span className={`decided ${state}`}>{done(state)}</span>}
       </button>
       {open && (
         <div className="body">
-          <h4>{item.from_document ? "The requirement, as written" : "A built-in rule, not from your document"}</h4>
+          <h4>{item.from_document ? t("The requirement, as written") : t("A built-in rule, not from your document")}</h4>
           <blockquote>{item.quote}</blockquote>
 
-          <h4>{item.decided_by ? `What ${item.decided_by} pointed at` : "What the drawings show"}</h4>
-          {item.overrode && <p className="notice-line">The tool had concluded: {item.overrode}. The reviewer's decision replaces it.</p>}
+          <h4>{item.decided_by ? t("What {name} pointed at", { name: item.decided_by }) : t("What the drawings show")}</h4>
+          {item.overrode && <p className="notice-line">{t("The tool had concluded: {what}. The reviewer's decision replaces it.", { what: item.overrode })}</p>}
           {item.facts.length === 0 && (
-            <p className="muted">{item.decided_by ? "No note was pointed at." : "No value could be read for this requirement."}</p>
+            <p className="muted">{item.decided_by ? t("No note was pointed at.") : t("No value could be read for this requirement.")}</p>
           )}
           <ul className="facts">
             {item.facts.map((f, i) => (
@@ -160,21 +161,21 @@ function Card({ sheets, item, open, located, seen, canDecide, people, editing, s
           </ul>
           <p className="where">
             {item.locations.map((l) => plainEvidence(l.where, sheets)).join("; ")
-              || "No place on a sheet is attached to this item."}
-            {item.more_locations > 0 && ` And ${item.more_locations} more places.`}
+              || t("No place on a sheet is attached to this item.")}
+            {item.more_locations > 0 && ` ${t("And {n} more places.", { n: item.more_locations })}`}
           </p>
-          {located && <button className="ghost" onClick={onZoom}>Show on the drawing <kbd>Enter</kbd></button>}
+          {located && <button className="ghost" onClick={onZoom}>{t("Show on the drawing")} <kbd>Enter</kbd></button>}
 
-          {item.question && <div className="question"><h4>What is needed to decide</h4><p>{item.question}</p></div>}
+          {item.question && <div className="question"><h4>{t("What is needed to decide")}</h4><p>{item.question}</p></div>}
 
-          <h4>Comment to the applicant</h4>
+          <h4>{t("Comment to the applicant")}</h4>
           {editing ? (
             <>
-              <textarea autoFocus rows={5} value={draft} onChange={(e) => setDraft(e.target.value)} aria-label="Comment wording" />
+              <textarea autoFocus rows={5} value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={t("Comment wording")} />
               <div className="row">
                 <button className="primary" disabled={!draft.trim()}
-                  onClick={async () => { await actions.decide(item, "edit", draft); setEditing(false); }}>Save my wording</button>
-                <button onClick={() => setEditing(false)}>Cancel</button>
+                  onClick={async () => { await actions.decide(item, "edit", draft); setEditing(false); }}>{t("Save my wording")}</button>
+                <button onClick={() => setEditing(false)}>{t("Cancel")}</button>
               </div>
             </>
           ) : <p className="wording">{item.wording}</p>}
@@ -184,49 +185,49 @@ function Card({ sheets, item, open, located, seen, canDecide, people, editing, s
               {state === "pending" ? (
                 <>
                   <button className="primary" disabled={located && !seen} onClick={() => actions.decide(item, "accept")}>
-                    Accept <kbd>A</kbd></button>
-                  <button onClick={() => setEditing(true)}>Edit <kbd>E</kbd></button>
-                  <button onClick={() => setDismissing(true)}>Dismiss <kbd>D</kbd></button>
+                    {t("Accept")} <kbd>A</kbd></button>
+                  <button onClick={() => setEditing(true)}>{t("Edit")} <kbd>E</kbd></button>
+                  <button onClick={() => setDismissing(true)}>{t("Dismiss")} <kbd>D</kbd></button>
                 </>
               ) : (
                 <>
-                  <span className="muted">{item.decided_by && state === "accept" ? "Written" : DONE[state]} by {item.review.by}</span>
-                  <button onClick={() => setEditing(true)}>Edit</button>
+                  <span className="muted">{t("{what} by {name}", { what: item.decided_by && state === "accept" ? t("Written") : done(state), name: item.review.by ?? "" })}</span>
+                  <button onClick={() => setEditing(true)}>{t("Edit")}</button>
                   {item.decided_by
-                    ? <button onClick={() => actions.restore(item.clause)}>Take this correction back</button>
-                    : <button onClick={() => actions.decide(item, "reset")}>Undo</button>}
+                    ? <button onClick={() => actions.restore(item.clause)}>{t("Take this correction back")}</button>
+                    : <button onClick={() => actions.decide(item, "reset")}>{t("Undo")}</button>}
                 </>
               )}
               {!aside && !item.decided_by && (
                 <span className="more">
-                  <button className="link" onClick={() => setAside("deferred")}>Deferred submittal</button>
-                  <button className="link" onClick={() => setAside("not_applicable")}>Does not apply</button>
+                  <button className="link" onClick={() => setAside("deferred")}>{t("Deferred submittal")}</button>
+                  <button className="link" onClick={() => setAside("not_applicable")}>{t("Does not apply")}</button>
                 </span>
               )}
             </div>
           )}
-          {state === "drop" && item.review.reason && <p className="muted">Reason for dismissing: {item.review.reason}</p>}
+          {state === "drop" && item.review.reason && <p className="muted">{t("Reason for dismissing: {reason}", { reason: item.review.reason })}</p>}
           {dismissing && state === "pending" && canDecide && (
             <form className="why" onSubmit={async (e) => {
               e.preventDefault();
               await actions.decide(item, "drop", undefined, reason);
               setDismissing(false);
             }}>
-              <label>Why is this not a correction?
-                <small className="muted">Required. It stays in the history, so that a wrong finding can be traced.</small>
+              <label>{t("Why is this not a correction?")}
+                <small className="muted">{t("Required. It stays in the history, so that a wrong finding can be traced.")}</small>
                 <input autoFocus required maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
-              <div className="row"><button className="primary" disabled={!reason.trim()}>Dismiss it</button>
-                <button type="button" onClick={() => setDismissing(false)}>Cancel</button></div>
+              <div className="row"><button className="primary" disabled={!reason.trim()}>{t("Dismiss it")}</button>
+                <button type="button" onClick={() => setDismissing(false)}>{t("Cancel")}</button></div>
             </form>
           )}
           {!item.dropped && <FollowUp item={item} canDecide={canDecide} people={people} actions={actions} />}
           <Assistant item={item} actions={actions} />
           {aside && (
             <form className="why" onSubmit={async (e) => { e.preventDefault(); await actions.setAside(item, aside, note); }}>
-              <label>{aside === "deferred" ? "Who submits it, and when?" : "Why does it not apply here?"}
+              <label>{aside === "deferred" ? t("Who submits it, and when?") : t("Why does it not apply here?")}
                 <input autoFocus required value={note} onChange={(e) => setNote(e.target.value)} /></label>
-              <div className="row"><button className="primary">Confirm</button>
-                <button type="button" onClick={() => setAside("")}>Cancel</button></div>
+              <div className="row"><button className="primary">{t("Confirm")}</button>
+                <button type="button" onClick={() => setAside("")}>{t("Cancel")}</button></div>
             </form>
           )}
         </div>
@@ -243,12 +244,12 @@ function FollowUp({ item, canDecide, people, actions }: { item: Item; canDecide:
   const [checked, setChecked] = useState("");
   const [closing, setClosing] = useState(false);
   useEffect(() => { setWho(f?.assignee ?? ""); setDue(f?.due ?? ""); }, [f?.assignee, f?.due]);
-  const done = f?.resolved;
+  const closed = f?.resolved;
   if (!canDecide) {
-    return f?.assignee || done ? (
+    return f?.assignee || closed ? (
       <div className="follow">
-        {f?.assignee && <span>Assigned to {f.assignee}{f.due ? `, due ${f.due}` : ""}.</span>}
-        {done && <span>Resolved by {done.by}.</span>}
+        {f?.assignee && <span>{t("Assigned to {name}.", { name: f.assignee })}{f.due ? ` ${t("Due {date}", { date: f.due })}.` : ""}</span>}
+        {closed && <span>{t("Resolved by {name}.", { name: closed.by })}</span>}
       </div>
     ) : null;
   }
@@ -256,36 +257,36 @@ function FollowUp({ item, canDecide, people, actions }: { item: Item; canDecide:
   return (
     <div className="follow">
       <div className="row">
-        <label>Assigned to
+        <label>{t("Assigned to")}
           {people.length > 0 ? (
             <select value={who} onChange={(e) => setWho(e.target.value)}>
-              <option value="">Nobody</option>
+              <option value="">{t("Nobody")}</option>
               {[...new Set([...people, ...(who ? [who] : [])])].map((p) => <option key={p} value={p}>{p}</option>)}
             </select>
           ) : <input maxLength={80} value={who} onChange={(e) => setWho(e.target.value)} />}
         </label>
-        <label>Due<input type="date" value={due} onChange={(e) => setDue(e.target.value)} disabled={!who} /></label>
+        <label>{t("Due")}<input type="date" value={due} onChange={(e) => setDue(e.target.value)} disabled={!who} /></label>
         {changed && <button onClick={() => actions.follow(item, { assignee: who, due: who ? due : "" })}>
-          {who ? "Save assignment" : "Remove assignment"}</button>}
+          {who ? t("Save assignment") : t("Remove assignment")}</button>}
       </div>
-      {done && !done.stale ? (
-        <span>Resolved by {done.by}: {done.note}{" "}
-          <button className="link" onClick={() => actions.follow(item, { resolved: false })}>Reopen</button></span>
+      {closed && !closed.stale ? (
+        <span>{t("Resolved by {name}:", { name: closed.by })} {closed.note}{" "}
+          <button className="link" onClick={() => actions.follow(item, { resolved: false })}>{t("Reopen")}</button></span>
       ) : (
         <>
-          {done?.stale && <span className="notice-line">Marked resolved by {done.by} on earlier drawings. Check the new ones.</span>}
+          {closed?.stale && <span className="notice-line">{t("Marked resolved by {name} on earlier drawings. Check the new ones.", { name: closed.by })}</span>}
           {closing ? (
             <form className="why" onSubmit={async (e) => {
               e.preventDefault();
               await actions.follow(item, { resolved: true, note: checked });
               setClosing(false);
             }}>
-              <label>What did you check?<input autoFocus required maxLength={500} value={checked}
+              <label>{t("What did you check?")}<input autoFocus required maxLength={500} value={checked}
                 onChange={(e) => setChecked(e.target.value)} /></label>
-              <div className="row"><button className="primary" disabled={!checked.trim()}>Mark resolved</button>
-                <button type="button" onClick={() => setClosing(false)}>Cancel</button></div>
+              <div className="row"><button className="primary" disabled={!checked.trim()}>{t("Mark resolved")}</button>
+                <button type="button" onClick={() => setClosing(false)}>{t("Cancel")}</button></div>
             </form>
-          ) : <span><button className="link" onClick={() => setClosing(true)}>Mark resolved</button></span>}
+          ) : <span><button className="link" onClick={() => setClosing(true)}>{t("Mark resolved")}</button></span>}
         </>
       )}
     </div>

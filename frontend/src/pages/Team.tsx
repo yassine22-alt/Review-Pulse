@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, type Member, type Role, type User } from "../api";
-import { Field, Problem, Spinner } from "../ui";
+import { t } from "../i18n";
+import { Field, Problem, Spinner, roleName, roleNames } from "../ui";
 
-const CHOICES: { key: Role; label: string; can: string }[] = [
-  { key: "reviewer", label: "Reviewer", can: "Approves checks, decides findings and signs off." },
-  { key: "coordinator", label: "Coordinator", can: "Opens submissions and uploads files. Cannot decide findings." },
-  { key: "admin", label: "Administrator", can: "Manages the team." },
-  { key: "applicant", label: "Applicant", can: "Outside the office. Sees no submissions yet." },
-];
+const ROLES: Role[] = ["reviewer", "coordinator", "admin", "applicant"];
+const can = (role: Role): string => ({
+  reviewer: t("Approves checks, decides findings and signs off."),
+  coordinator: t("Opens submissions and uploads files. Cannot decide findings."),
+  admin: t("Manages the team."),
+  applicant: t("Outside the office. Sees no submissions yet."),
+}[role]);
 
 export function Team({ me }: { me: User }) {
   const [members, setMembers] = useState<Member[] | null>(null);
@@ -34,7 +36,7 @@ export function Team({ me }: { me: User }) {
   }
 
   async function setActive(m: Member, active: boolean) {
-    if (!active && !window.confirm(`Turn off the account of ${m.name}? They are signed out at once.`)) return;
+    if (!active && !window.confirm(t("Turn off the account of {name}? They are signed out at once.", { name: m.name }))) return;
     try {
       await api(`/api/admin/members/${m.id}`, { method: "PATCH", json: { active } });
       await load();
@@ -43,40 +45,41 @@ export function Team({ me }: { me: User }) {
 
   return (
     <>
-      <header className="pagehead"><div><h1>Team</h1><p className="muted">Who can work in {me.organisation}.</p></div></header>
+      <header className="pagehead"><div><h1>{t("Team")}</h1>
+        <p className="muted">{t("Who can work in {organisation}.", { organisation: me.organisation })}</p></div></header>
       <form className="card inline" onSubmit={invite}>
-        <Field label="Email">
+        <Field label={t("Email")}>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field label="Role" hint={CHOICES.find((c) => c.key === role)!.can}>
+        <Field label={t("Role")} hint={can(role)}>
           <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            {CHOICES.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+            {ROLES.map((r) => <option key={r} value={r}>{roleName(r)}</option>)}
           </select>
         </Field>
-        <button className="primary">Create invitation</button>
+        <button className="primary">{t("Create invitation")}</button>
       </form>
       {link && (
         <div className="card notice">
-          <strong>Send this link to them yourself.</strong>
-          <p className="muted small">It works once, for 7 days. It is shown only now.</p>
+          <strong>{t("Send this link to them yourself.")}</strong>
+          <p className="muted small">{t("It works once, for 7 days. It is shown only now.")}</p>
           <code>{link}</code>
           <button onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}>
-            {copied ? "Copied" : "Copy link"}
+            {copied ? t("Copied") : t("Copy link")}
           </button>
         </div>
       )}
       <Problem text={problem} />
-      {!members ? <Spinner label="Loading the team" /> : (
+      {!members ? <Spinner label={t("Loading the team")} /> : (
         <table className="card">
-          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th><span className="sr">Account</span></th></tr></thead>
+          <thead><tr><th>{t("Name")}</th><th>{t("Email")}</th><th>{t("Role")}</th><th><span className="sr">{t("Account")}</span></th></tr></thead>
           <tbody>
             {members.map((m) => (
               <tr key={m.id} className={m.active ? "" : "off"}>
-                <td>{m.name}{m.id === me.id && " (you)"}</td>
+                <td>{m.name}{m.id === me.id && ` (${t("you")})`}</td>
                 <td>{m.email}</td>
-                <td>{m.roles.join(", ")}</td>
+                <td>{roleNames(m.roles)}</td>
                 <td>{m.id !== me.id && (
-                  <button className="link" onClick={() => setActive(m, !m.active)}>{m.active ? "Turn off" : "Turn on"}</button>
+                  <button className="link" onClick={() => setActive(m, !m.active)}>{m.active ? t("Turn off") : t("Turn on")}</button>
                 )}</td>
               </tr>
             ))}

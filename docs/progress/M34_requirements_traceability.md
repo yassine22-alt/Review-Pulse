@@ -32,7 +32,7 @@ the test cases of our test plan are run separately. M, S and C are the proposal'
 | FR-18 | S | Re check a revision: resolved, persisting, new | Built | In the app since 28 November ([M27](M27_back_check.md) for what was measured): each earlier comment gets a reading the reviewer checks; changes nobody asked for are counted |
 | FR-19 | M | Annotated PDF, JSON and CSV | Built | |
 | FR-20 | C | BCF issues | Built | |
-| FR-21 | S | Dashboard with open findings and a readiness score | Partial | A work queue; no readiness score |
+| FR-21 | S | Dashboard with open findings and a readiness score | Built | My work and each submission show findings to decide, open comments and a readiness score, defined as review progress (requirements a reviewer settled or an approved check covers), never compliance |
 | FR-22 | M | Knowledge graph of clauses, conditions and the elements they apply to | Partial | References, definitions, tables and exceptions between clauses; the link to element classes lives in the rules, not in one graph |
 | FR-23 | S | Upload regulation text, get drafts linked to their source | Built | |
 | FR-24 | M | Approval before a rule runs; every rule set versioned | Partial | Approval yes; rule sets carry a version field that the app does not advance |
@@ -66,7 +66,7 @@ the test cases of our test plan are run separately. M, S and C are the proposal'
 | NFR-09 | No drawing to an outside AI without consent | Built | Pictures of drawings are refused for outside models altogether |
 | NFR-10 | 95% availability in the pilot | Not applicable yet | No pilot |
 | NFR-11 | Usability score of 70 or more | Not measured | Needs users |
-| NFR-12 | French and English interface and reports | **Missing** (interface) | Documents in both languages are read; the screens are English only |
+| NFR-12 | French and English interface and reports | Partial | The interface is in French with an English switch (a test fails on any text without French). Texts the server writes about a drawing or requirement, and the exported reports, are in English. The French was written by an AI assistant and read by no French speaking reviewer |
 | NFR-13 | Rules change without code; 70% back end test coverage | Rules: built. Coverage: not measured | |
 | NFR-14 | Containerised, one command install | Not verified | A Dockerfile and compose file exist; not rebuilt since the new web app |
 | NFR-15 | Clear message on bad input, no crash | Partly tested | |
@@ -89,7 +89,7 @@ Except for O2, which was rerun on 28 November, the numbers in this table are quo
 
 ## Count
 
-Counted from the table: of 38 functional requirements, **25 are built, 11 partial and 2 missing** (FR-36, FR-37). Of the
+Counted from the table: of 38 functional requirements, **26 are built, 10 partial and 2 missing** (FR-36, FR-37). Of the
 27 marked must, **22 are built and 5 are not fully built**: FR-22, FR-24, FR-28, FR-37, FR-38.
 
 ## Order of work

@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from ..interpreter.api import interpreter_router
 from . import interpret as interpretation
-from . import lookhere, service, workflow
+from . import lookhere, overview, service, workflow
 from .jobs import JobRunner
 from .prepare import Preparer
 from .store import PLAN_TYPES, REQ_TYPES, Store, one_line, read_whole
@@ -241,6 +241,12 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
     def list_projects(request: Request):
         user = getattr(request.state, "user", None)
         return [payload(p) for p in store.list() if not user or p.org == user.org]
+
+    @app.get("/api/overview")
+    def get_overview(request: Request):
+        """For each submission of the office: how far its review has come and what is open (FR-21)."""
+        user = getattr(request.state, "user", None)
+        return overview.office(store, [p for p in store.list() if not user or p.org == user.org])
 
     @app.post("/api/projects", status_code=201)
     def create_project(body: NewProject, request: Request):

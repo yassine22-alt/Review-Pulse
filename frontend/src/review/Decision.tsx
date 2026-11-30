@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { draftComment } from "./Parts";
 import type { Determination, NoteRef, SheetView } from "./types";
+import { t } from "../i18n";
 
+// the words are looked up where they are shown, so a change of language reaches them
 export const CHOICES = [
   { key: "shown", button: "Shown on the plans", done: "Shown on the plans", ask: "What did you rely on?",
     hint: "Optional when you picked a note or a sheet.", required: false, place: true },
@@ -17,7 +19,7 @@ export type Choice = (typeof CHOICES)[number]["key"];
 
 const sheetLabel = (sheets: SheetView[], id: string) => {
   const s = sheets.find((x) => x.id === id);
-  return s ? `Sheet ${s.index + 1}` : "A sheet";
+  return s ? t("Sheet {n}", { n: s.index + 1 }) : t("A sheet");
 };
 
 /** The reviewer's own decision on one requirement. It works whether or not the tool could read it. */
@@ -36,18 +38,18 @@ export function Decision({ decided, sheets, viewing, picked, clearPicked, canDec
     const c = CHOICES.find((x) => x.key === decided.state);
     return (
       <div className="mine-decision">
-        <h4>Your office decided</h4>
-        <p><strong>{c?.done ?? decided.state}</strong> by {decided.by}</p>
+        <h4>{t("Your office decided")}</h4>
+        <p><strong>{c ? t(c.done) : decided.state}</strong> {t("by {name}", { name: decided.by })}</p>
         {decided.evidence && (
           <p className="where">{sheetLabel(sheets, decided.evidence.sheet)}{decided.evidence.text && `: ${decided.evidence.text}`}</p>
         )}
         {decided.note && <p className="wording">{decided.note}</p>}
         {decided.parts && (
           <ul className="ticked">{decided.parts.map((p) => (
-            <li key={p.text} className={p.mark}>{p.mark === "seen" ? "Seen" : "Missing"}: {p.text}</li>
+            <li key={p.text} className={p.mark}>{p.mark === "seen" ? t("Seen") : t("Missing")}: {p.text}</li>
           ))}</ul>
         )}
-        {canDecide && <button onClick={takeBack}>Take this decision back</button>}
+        {canDecide && <button onClick={takeBack}>{t("Take this decision back")}</button>}
       </div>
     );
   }
@@ -75,40 +77,40 @@ export function Decision({ decided, sheets, viewing, picked, clearPicked, canDec
 
   return (
     <div className="mine-decision">
-      <h4>Your decision</h4>
-      <div className="choices" role="group" aria-label="Your decision on this requirement">
+      <h4>{t("Your decision")}</h4>
+      <div className="choices" role="group" aria-label={t("Your decision on this requirement")}>
         {CHOICES.map((c) => (
           <button key={c.key} type="button" aria-pressed={choice === c.key} onClick={() => choose(choice === c.key ? null : c.key)}
             disabled={c.key === "shown" && missing.length > 0}
-            title={c.key === "shown" && missing.length > 0 ? "A part is ticked as missing" : undefined}>
-            {c.button}</button>
+            title={c.key === "shown" && missing.length > 0 ? t("A part is ticked as missing") : undefined}>
+            {t(c.button)}</button>
         ))}
       </div>
-      {picked && !current && <p className="muted small">A note is picked as your evidence. Choose a decision.</p>}
+      {picked && !current && <p className="muted small">{t("A note is picked as your evidence. Choose a decision.")}</p>}
       {current && (
         <form className="why" onSubmit={submit}>
           {current.place && (picked ? (
             <div className="picked">
               <span><b>{sheetLabel(sheets, picked.sheet)}</b> {picked.text}</span>
-              <button type="button" className="link" onClick={clearPicked}>Remove</button>
+              <button type="button" className="link" onClick={clearPicked}>{t("Remove")}</button>
             </div>
           ) : (
-            <label>Sheet that shows it
+            <label>{t("Sheet that shows it")}
               <select value={sheet} onChange={(e) => setSheet(e.target.value)}>
-                <option value="">No sheet picked</option>
-                {viewing && <option value={viewing.id}>The sheet on screen (Sheet {viewing.index + 1})</option>}
-                {sheets.filter((s) => s.id !== viewing?.id).map((s) => <option key={s.id} value={s.id}>Sheet {s.index + 1}</option>)}
+                <option value="">{t("No sheet picked")}</option>
+                {viewing && <option value={viewing.id}>{t("The sheet on screen (Sheet {n})", { n: viewing.index + 1 })}</option>}
+                {sheets.filter((s) => s.id !== viewing?.id).map((s) => <option key={s.id} value={s.id}>{t("Sheet {n}", { n: s.index + 1 })}</option>)}
               </select>
             </label>
           ))}
-          <label>{current.ask}
+          <label>{t(current.ask)}
             <textarea autoFocus rows={current.key === "correction" ? 4 : 2} maxLength={2000} value={note}
               onChange={(e) => setNote(e.target.value)} />
-            {current.hint && <small className="muted">{current.hint}</small>}
+            {current.hint && <small className="muted">{t(current.hint)}</small>}
           </label>
           <div className="row">
-            <button className="primary" disabled={!ready || saving}>{saving ? "Saving" : "Record my decision"}</button>
-            <button type="button" onClick={() => setChoice(null)}>Cancel</button>
+            <button className="primary" disabled={!ready || saving}>{saving ? t("Saving") : t("Record my decision")}</button>
+            <button type="button" onClick={() => setChoice(null)}>{t("Cancel")}</button>
           </div>
         </form>
       )}

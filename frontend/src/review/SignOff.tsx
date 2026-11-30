@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { CorrectionList } from "./types";
+import { t } from "../i18n";
 
 const EXPORTS = [
   { format: "html", label: "Correction letter", hint: "Opens in the browser, ready to print", open: true },
@@ -33,41 +34,41 @@ export function SignOffDrawer({ project, list, canSign, close, reload }: {
 
   return (
     <div className="scrim" onClick={close}>
-      <div className="drawer" role="dialog" aria-modal="true" aria-label="Sign off and export" tabIndex={-1} ref={box}
+      <div className="drawer" role="dialog" aria-modal="true" aria-label={t("Sign off and export")} tabIndex={-1} ref={box}
         onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.key === "Escape" && close()}>
-        <header><h2>Sign off and export</h2><button onClick={close}>Close</button></header>
-        <p className="muted">Review round {list.cycle}. Proposed overall result: <strong>{list.overall.label}</strong>.</p>
+        <header><h2>{t("Sign off and export")}</h2><button onClick={close}>{t("Close")}</button></header>
+        <p className="muted">{t("Review round {n}. Proposed overall result:", { n: list.cycle })} <strong>{t(list.overall.label)}</strong>.</p>
         {problem && <p className="problem" role="alert">{problem}</p>}
-        {left > 0 && <p className="notice-line">{left} comments have no decision from you yet. They are exported as proposed.</p>}
+        {left > 0 && <p className="notice-line">{t("{n} comments have no decision from you yet. They are exported as proposed.", { n: left })}</p>}
         {list.uncovered_clauses > 0 && (
-          <p className="notice-line">{list.uncovered_clauses} requirements are still undecided. No check or reviewer has covered them.</p>
+          <p className="notice-line">{t("{n} requirements are still undecided. No check or reviewer has covered them.", { n: list.uncovered_clauses })}</p>
         )}
-        {(list.shown?.length ?? 0) > 0 && <p className="muted">{list.shown.length} requirements recorded as shown on the plans by a reviewer.</p>}
-        <h3>By discipline</h3>
-        {Object.keys(list.disciplines).length === 0 && <p className="muted">There is nothing to sign yet.</p>}
+        {(list.shown?.length ?? 0) > 0 && <p className="muted">{t("{n} requirements recorded as shown on the plans by a reviewer.", { n: list.shown.length })}</p>}
+        <h3>{t("By discipline")}</h3>
+        {Object.keys(list.disciplines).length === 0 && <p className="muted">{t("There is nothing to sign yet.")}</p>}
         {Object.entries(list.disciplines).map(([id, d]) => (
           <div className="signrow" key={id}>
-            <div><strong>{d.label}</strong>
-              <small>{d.signed ? `Signed "${d.signed.result}" by ${d.signed.reviewer}` : `Proposed: ${d.proposed}`}</small></div>
+            <div><strong>{t(d.label)}</strong>
+              <small>{d.signed ? t("Signed \"{result}\" by {name}", { result: t(d.signed.result), name: d.signed.reviewer }) : t("Proposed: {result}", { result: t(d.proposed) })}</small></div>
             {canSign && (
               <>
-                <select aria-label={`Result for ${d.label}`} value={choice[id] ?? d.signed?.result ?? d.proposed}
+                <select aria-label={t("Result for {discipline}", { discipline: t(d.label) })} value={choice[id] ?? d.signed?.result ?? d.proposed}
                   onChange={(e) => setChoice({ ...choice, [id]: e.target.value })}>
-                  {[...new Set([d.proposed, ...results])].map((r) => <option key={r}>{r}</option>)}
+                  {[...new Set([d.proposed, ...results])].map((r) => <option key={r} value={r}>{t(r)}</option>)}
                 </select>
                 <button className="primary" onClick={() => sign(id, choice[id] ?? d.signed?.result ?? d.proposed)}>
-                  {d.signed ? "Sign again" : "Sign"}</button>
+                  {d.signed ? t("Sign again") : t("Sign")}</button>
               </>
             )}
           </div>
         ))}
-        <h3>Export</h3>
+        <h3>{t("Export")}</h3>
         <div className="exports">
           {EXPORTS.map((x) => (
             <a key={x.format} href={x.format === "coverage" ? `/api/projects/${project}/coverage.html`
               : `/api/projects/${project}/correction-list?format=${x.format}`}
               {...(x.open ? { target: "_blank", rel: "noreferrer" } : {})}>
-              <strong>{x.label}</strong><small>{x.hint}</small>
+              <strong>{t(x.label)}</strong><small>{t(x.hint)}</small>
             </a>
           ))}
         </div>

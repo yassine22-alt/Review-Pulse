@@ -6,6 +6,7 @@ import { Parts, type Marks } from "./Parts";
 import { WorkedCases, type Judged } from "./WorkedCases";
 import { plainClause, plainNeed, plainOutcome } from "./plain";
 import type { Clause, Determination, NoteRef, PartSearch, Reading, SheetView } from "./types";
+import { t } from "../i18n";
 
 const GROUPS = [
   { key: "approve", title: "A check is waiting for your approval" },
@@ -70,39 +71,36 @@ export function Requirements({ project, clauses, readings, decisions, busy, star
   return (
     <>
       <div className="runbar">
-        <p><strong>{clauses.length - left}</strong> of {clauses.length} requirements decided or covered, <strong>{left}</strong> left.</p>
+        <p><strong>{clauses.length - left}</strong> {t("of {total} requirements decided or covered,", { total: clauses.length })} <strong>{left}</strong> {t("left.")}</p>
         <progress max={clauses.length || 1} value={clauses.length - left} />
         {ready?.running && ready.total > 0 && (
-          <p className="muted small" role="status">Searching the drawings ahead of you: {ready.done} of {ready.total} requirements
-            ready. You can start now.</p>
+          <p className="muted small" role="status">{t("Searching the drawings ahead of you: {done} of {total} requirements ready. You can start now.", { done: ready.done, total: ready.total })}</p>
         )}
         {canDecide && (
           <details className="auto">
-            <summary>Let the tool propose measured checks ({checks} approved)</summary>
+            <summary>{t("Let the tool propose measured checks ({n} approved)", { n: checks })}</summary>
             <div className="row">
-              {unread > 0 && <button disabled={busy} onClick={() => startJob("interpret")}>Read {unread} requirements</button>}
+              {unread > 0 && <button disabled={busy} onClick={() => startJob("interpret")}>{t("Read {n} requirements", { n: unread })}</button>}
               <button className="primary" disabled={busy || (!checks && !project.rules.total)} onClick={() => startJob("check")}>
-                Run the approved checks</button>
+                {t("Run the approved checks")}</button>
             </div>
-            <p className="muted small">Reading takes about a minute a requirement on this kind of machine. You can decide any
-              requirement yourself without waiting.</p>
+            <p className="muted small">{t("Reading takes about a minute a requirement on this kind of machine. You can decide any requirement yourself without waiting.")}</p>
             <label className="confirm">
               <input type="checkbox" checked={!!(project as Project & { inventory_reviewed?: boolean }).inventory_reviewed}
                 onChange={(e) => confirmInventory(e.target.checked)} />
-              <span>I looked over the plan and every room, door and window was found. Without this, a check can report a
-                violation but never a pass.</span>
+              <span>{t("I looked over the plan and every room, door and window was found. Without this, a check can report a violation but never a pass.")}</span>
             </label>
           </details>
         )}
       </div>
-      <input className="find" type="search" placeholder="Find a requirement" aria-label="Find a requirement" value={search}
+      <input className="find" type="search" placeholder={t("Find a requirement")} aria-label={t("Find a requirement")} value={search}
         onChange={(e) => setSearch(e.target.value)} />
       {GROUPS.map((g) => {
         const rows = shown.filter((c) => group(c) === g.key);
         if (!rows.length) return null;
         return (
           <section key={g.key} className="clauses">
-            <h4>{g.title} <span className="count">{rows.length}</span></h4>
+            <h4>{t(g.title)} <span className="count">{rows.length}</span></h4>
             <ol className="cards">
               {rows.map((c) => (
                 <ClauseCard key={c.id} url={url} clause={c} reading={readings[c.id]} group={g.key}
@@ -115,7 +113,7 @@ export function Requirements({ project, clauses, readings, decisions, busy, star
           </section>
         );
       })}
-      {wanted && shown.length === 0 && <p className="muted">No requirement holds these words.</p>}
+      {wanted && shown.length === 0 && <p className="muted">{t("No requirement holds these words.")}</p>}
     </>
   );
 }
@@ -157,7 +155,7 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
     catch (e) { onError((e as Error).message); }
     setWorking("");
   }
-  const onCheck = (action: string) => call("Saving", "decision", { clause: clause.id, action, acknowledge: read });
+  const onCheck = (action: string) => call(t("Saving"), "decision", { clause: clause.id, action, acknowledge: read });
 
   async function record(state: Choice | "reset", note: string, place: NoteRef | null) {
     try {
@@ -176,16 +174,16 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
       <button className="head" aria-expanded={open} onClick={toggle}>
         <span className="cid">{clause.id}</span>
         <span className="sum"><span className="quote-short">{plainClause(clause.text)}</span></span>
-        {earlier && <span className="decided deferred">Confirm again</span>}
-        {mine && <span className={`decided ${mine.state}`}>{CHOICES.find((c) => c.key === mine.state)?.done}</span>}
+        {earlier && <span className="decided deferred">{t("Confirm again")}</span>}
+        {mine && <span className={`decided ${mine.state}`}>{t(CHOICES.find((c) => c.key === mine.state)?.done ?? mine.state)}</span>}
       </button>
       {open && (
         <div className="body">
           <blockquote>{plainClause(clause.text)}</blockquote>
 
           {earlier && (
-            <p className="notice-line">{earlier.by} recorded "{CHOICES.find((c) => c.key === earlier.state)?.done}"
-              {earlier.note && `: ${earlier.note}`}. It no longer counts because {earlier.stale}. Look again and decide.</p>
+            <p className="notice-line">{t("{name} recorded \"{what}\"", { name: earlier.by, what: t(CHOICES.find((c) => c.key === earlier.state)?.done ?? earlier.state) })}
+              {earlier.note && `: ${earlier.note}`}. {t("It no longer counts because {why}. Look again and decide.", { why: earlier.stale ?? "" })}</p>
           )}
 
           {picks && !mine && (
@@ -200,7 +198,7 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
                 setMarks(next);
               } : undefined} />
           )}
-          {searching && <p className="muted" role="status">Searching the drawings for each part</p>}
+          {searching && <p className="muted" role="status">{t("Searching the drawings for each part")}</p>}
 
           <Decision decided={mine} sheets={sheets} viewing={viewing} picked={picked} clearPicked={() => setPicked(null)}
             canDecide={canDecide} save={record} takeBack={() => record("reset", "", null)}
@@ -208,21 +206,21 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
 
           {!mine && reading?.status === "DRAFTED" && (
             <>
-              <h4>A measured check the tool proposes</h4>
+              <h4>{t("A measured check the tool proposes")}</h4>
               <p className="wording">{reading.plain || reading.readback}</p>
-              {reading.plain_applies_when && <p className="muted">Applies when: {reading.plain_applies_when}</p>}
-              {reading.plain_unless && <p className="muted">Unless: {reading.plain_unless}</p>}
+              {reading.plain_applies_when && <p className="muted">{t("Applies when:")} {reading.plain_applies_when}</p>}
+              {reading.plain_unless && <p className="muted">{t("Unless:")} {reading.plain_unless}</p>}
               {reading.readback && <code className="formula">{reading.readback}</code>}
               {reading.preview && (
-                <p className="where">Preview on this plan: {plainOutcome(reading.preview.outcome)}.
+                <p className="where">{t("Preview on this plan:")} {plainOutcome(reading.preview.outcome)}.
                   {reading.preview.missing?.length
-                    ? ` Still needed: ${reading.preview.missing.map(plainNeed).join(", ")}.` : ""}</p>
+                    ? ` ${t("Still needed:")} ${reading.preview.missing.map(plainNeed).join(", ")}.` : ""}</p>
               )}
               {reading.notes?.filter((n) => !n.startsWith("In the drawings:")).map((n, i) => <p key={i} className="muted">{n}</p>)}
               {reading.review && (
                 <div className={notes.length ? "question" : ""}>
-                  <h4>Second reading of the check</h4>
-                  {notes.length ? <ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : <p>Nothing to add.</p>}
+                  <h4>{t("Second reading of the check")}</h4>
+                  {notes.length ? <ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : <p>{t("Nothing to add.")}</p>}
                 </div>
               )}
               {reading.review && !reading.decision && (
@@ -232,38 +230,38 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
                 !reading.review ? (
                   <div className="decide">
                     <button className="primary" disabled={!!working}
-                      onClick={() => call("Reading again", "review", { clause: clause.id })}>{working || "Get a second reading"}</button>
-                    <button disabled={!!working} onClick={() => onCheck("reject")}>This check is wrong</button>
+                      onClick={() => call(t("Reading again"), "review", { clause: clause.id })}>{working || t("Get a second reading")}</button>
+                    <button disabled={!!working} onClick={() => onCheck("reject")}>{t("This check is wrong")}</button>
                   </div>
                 ) : (
                   <>
                     {notes.length > 0 && (
                       <label className="confirm"><input type="checkbox" checked={read} onChange={(e) => setRead(e.target.checked)} />
-                        <span>I read these notes.</span></label>
+                        <span>{t("I read these notes.")}</span></label>
                     )}
                     <div className="decide">
                       <button className="primary" disabled={!!working || judged !== "yes" || (notes.length > 0 && !read)}
-                        onClick={() => onCheck("approve")}>{working || "Approve this check"}</button>
-                      <button disabled={!!working} onClick={() => onCheck("reject")}>This check is wrong</button>
+                        onClick={() => onCheck("approve")}>{working || t("Approve this check")}</button>
+                      <button disabled={!!working} onClick={() => onCheck("reject")}>{t("This check is wrong")}</button>
                     </div>
                   </>
                 )
               )}
               {reading.decision && (
                 <div className="decide">
-                  <span className="muted">{reading.decision.state === "approved" ? "Approved" : "Rejected"} by {reading.decision.by}</span>
-                  {canDecide && <button disabled={!!working} onClick={() => onCheck("reset")}>Withdraw</button>}
+                  <span className="muted">{reading.decision.state === "approved" ? t("Approved by {name}", { name: reading.decision.by }) : t("Rejected by {name}", { name: reading.decision.by })}</span>
+                  {canDecide && <button disabled={!!working} onClick={() => onCheck("reset")}>{t("Withdraw")}</button>}
                 </div>
               )}
             </>
           )}
           {!mine && reading?.status === "UNRESOLVED" && (
-            <details className="why-not"><summary>Why the tool has no measured check</summary><p>{reading.reason}</p></details>
+            <details className="why-not"><summary>{t("Why the tool has no measured check")}</summary><p>{reading.reason}</p></details>
           )}
           {!mine && canDecide && !reading && (
             <p><button className="link" disabled={!!working}
-              onClick={() => call("Reading", `interpret/${encodeURIComponent(clause.id)}`)}>
-              {working ? "Reading, about a minute" : "Ask the tool for a measured check"}</button></p>
+              onClick={() => call(t("Reading"), `interpret/${encodeURIComponent(clause.id)}`)}>
+              {working ? t("Reading, about a minute") : t("Ask the tool for a measured check")}</button></p>
           )}
         </div>
       )}

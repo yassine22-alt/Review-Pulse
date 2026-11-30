@@ -106,3 +106,9 @@ printed (`0.75`, where it was `075 .`). On a few pages of a large English docume
 together now read with their spaces, so the fault was there too and had not been measured. The 1614 tests pass. **The mark A
 figures above are not measured again**, and the other causes (contents pages, list items without their lead in, table rows
 without column names) are not fixed.
+
+## Note on the name (30 November)
+
+This page was written when I meant to rename the product. **The product keeps its name, ReviewPulse.** What is Moroccan is the
+sample content (made up people, office and places), the French interface and this test.
+

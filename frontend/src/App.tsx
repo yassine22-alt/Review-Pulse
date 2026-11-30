@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ReviewDesk } from "./review/ReviewDesk";
 import { api, has, setCsrf, whenSignedOut, type Session, type User } from "./api";
-import { Logo, Problem, Spinner } from "./ui";
+import { LanguageSwitch, t } from "./i18n";
+import { Brand, Icon, Problem, Spinner, roleNames } from "./ui";
 import { Join, SignIn } from "./pages/SignIn";
 import { MyWork } from "./pages/MyWork";
 import { Submission } from "./pages/Submission";
@@ -22,7 +23,7 @@ export function App() {
   const signedIn = (user: User, csrf: string) => apply({ user, csrf, set_up: true });
 
   if (problem) return <div className="centre"><Problem text={problem} /></div>;
-  if (!session) return <div className="centre"><Spinner label="Opening ReviewPulse" /></div>;
+  if (!session) return <div className="centre"><Spinner label={t("Opening ReviewPulse")} /></div>;
   if (location.pathname.startsWith("/join/")) {
     return <Routes><Route path="/join/:token" element={<Join onSignedIn={signedIn} />} /></Routes>;
   }
@@ -41,16 +42,18 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   return (
     <div className="shell">
       <aside className="rail">
-        <div className="brand"><Logo /><span>ReviewPulse</span></div>
+        <Brand />
         <div className="office">{user.organisation}</div>
-        <nav aria-label="Main">
-          {office && <NavLink to="/" end>My work</NavLink>}
-          {has(user, "admin") && <NavLink to="/team">Team</NavLink>}
+        <nav aria-label={t("Main")}>
+          {office && <NavLink to="/" end><Icon name="work" />{t("My work")}</NavLink>}
+          {has(user, "admin") && <NavLink to="/team"><Icon name="team" />{t("Team")}</NavLink>}
         </nav>
+        <p className="motto">{t("Checked against your own requirements. A person decides.")}</p>
         <div className="me">
+          <LanguageSwitch />
           <strong>{user.name}</strong>
-          <span>{user.roles.join(" and ")}</span>
-          <button className="link" onClick={onSignOut}>Sign out</button>
+          <span>{roleNames(user.roles)}</span>
+          <button className="link" onClick={onSignOut}>{t("Sign out")}</button>
         </div>
       </aside>
       <main className="content">
@@ -63,9 +66,8 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           </Routes>
         ) : (
           <section className="empty">
-            <h1>Your account is ready</h1>
-            <p>The page where applicants answer review comments is not available yet. The office reviewing your
-              submission will send you its comments directly.</p>
+            <h1>{t("Your account is ready")}</h1>
+            <p>{t("The page where applicants answer review comments is not available yet. The office reviewing your submission will send you its comments directly.")}</p>
           </section>
         )}
       </main>

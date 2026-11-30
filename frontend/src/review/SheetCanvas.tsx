@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { boundsOf, type Box, type FindingShape, type Point, type SheetView } from "./types";
+import { t } from "../i18n";
 
 export interface Mark { key: string; label: string; tone: string; shapes: FindingShape[] }
 
@@ -8,40 +9,41 @@ const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matche
 
 /** The sheet alone, what the tool read on it, or the evidence of the correction items. */
 export type Layer = "plan" | "read" | "corrections";
-const LAYERS: [Layer, string][] = [["plan", "Plan only"], ["read", "What was read"], ["corrections", "Corrections"]];
+const layerName = (l: Layer) => ({ plan: t("Plan only"), read: t("What was read"), corrections: t("Corrections") }[l]);
+const LAYERS: Layer[] = ["plan", "read", "corrections"];
 
 /** Rooms and elements as the tool read them: a reviewer sees what a conclusion could and could not have rested on. */
 function Detected({ sheet }: { sheet: SheetView }) {
   return (
     <g className="detected">
       {sheet.rooms.map((r) => (
-        <polygon key={r.id} className="room" points={join(r.poly)}><title>{r.label || "room without a label"}</title></polygon>
+        <polygon key={r.id} className="room" points={join(r.poly)}><title>{r.label || t("room without a label")}</title></polygon>
       ))}
       {sheet.elements.map((e) => e.line
-        ? <polyline key={e.id} className={`el ${e.cls}`} points={join(e.line)}><title>{e.cls}</title></polyline>
-        : e.poly && <polygon key={e.id} className={`el ${e.cls}`} points={join(e.poly)}><title>{e.cls}</title></polygon>)}
+        ? <polyline key={e.id} className={`el ${e.cls}`} points={join(e.line)}><title>{t(e.cls)}</title></polyline>
+        : e.poly && <polygon key={e.id} className={`el ${e.cls}`} points={join(e.poly)}><title>{t(e.cls)}</title></polygon>)}
     </g>
   );
 }
 
 /** Which reader made the reading, in words; a reviewer weighs what was read, and what was not, by it. */
 export const READER: Record<string, (model: string | null) => string> = {
-  trained: (m) => `Read with the trained drawing model${m ? ` (${m})` : ""}.`,
-  rules: () => "Read with the hand written rules only: the trained drawing model did not run. Expect many missed doors and windows on real drawings.",
-  fallback: () => "The trained model found no walls here, so the rules' reading is shown. This drawing style may be new to it.",
-  scan: () => "Read from a picture of the drawing, with less certainty than from a vector file.",
+  trained: (m) => `${t("Read with the trained drawing model")}${m ? ` (${m})` : ""}.`,
+  rules: () => t("Read with the hand written rules only: the trained drawing model did not run. Expect many missed doors and windows on real drawings."),
+  fallback: () => t("The trained model found no walls here, so the rules' reading is shown. This drawing style may be new to it."),
+  scan: () => t("Read from a picture of the drawing, with less certainty than from a vector file."),
 };
 
 /** How many of each kind were read, in words; zero is said too, since nothing read is not nothing there. */
 export function readSummary(sheet: SheetView): string {
   const counts = new Map<string, number>();
   for (const e of sheet.elements) counts.set(e.cls, (counts.get(e.cls) ?? 0) + 1);
-  const parts = [`${sheet.rooms.length} room${sheet.rooms.length === 1 ? "" : "s"}`,
-    ...[...counts].sort((a, b) => b[1] - a[1]).map(([cls, n]) => `${n} ${cls.replace(/_/g, " ")}${n === 1 ? "" : "s"}`)];
+  const kinds = (n: number, cls: string) => `${n} ${t(n === 1 ? cls.replace(/_/g, " ") : `${cls.replace(/_/g, " ")}s`)}`;
+  const parts = [kinds(sheet.rooms.length, "room"), ...[...counts].sort((a, b) => b[1] - a[1]).map(([cls, n]) => kinds(n, cls))];
   const how = sheet.reader ? ` ${READER[sheet.reader.kind](sheet.reader.model)}` : "";
   return (sheet.rooms.length + sheet.elements.length === 0
-    ? "No rooms or building elements were read on this sheet. That does not mean there are none."
-    : `Read on this sheet: ${parts.join(", ")}. Reading can miss and mislabel: check against the plan.`) + how;
+    ? t("No rooms or building elements were read on this sheet. That does not mean there are none.")
+    : `${t("Read on this sheet:")} ${parts.join(", ")}. ${t("Reading can miss and mislabel: check against the plan.")}`) + how;
 }
 
 /** One sheet with pan, zoom and the evidence of the correction items drawn on it. `focus` changes make the view fly there. */
@@ -143,7 +145,7 @@ export function SheetCanvas({ project, sheet, marks, selected, focus, onSelect, 
   const ordered = [...marks].sort((a) => (a.key === selected ? 1 : -1));
   return (
     <div className="canvas" ref={frame} onPointerDown={down} onPointerMove={move} onPointerUp={() => (drag.current = null)}>
-      <svg viewBox={view.join(" ")} preserveAspectRatio="xMidYMid meet" aria-label={`Sheet ${sheet.id}`}>
+      <svg viewBox={view.join(" ")} preserveAspectRatio="xMidYMid meet" aria-label={t("Sheet {n}", { n: sheet.index + 1 })}>
         <rect className="paper" x={0} y={0} width={sheet.width} height={sheet.height} />
         <image href={`/api/projects/${project}/sheets/${sheet.index}/backdrop.png`} width={sheet.width} height={sheet.height} />
         {layer === "read" && <Detected sheet={sheet} />}
@@ -156,7 +158,7 @@ export function SheetCanvas({ project, sheet, marks, selected, focus, onSelect, 
                 {g.points.map((p, j) => <circle key={j} className="spot" cx={p[0]} cy={p[1]} r={6 * scale} />)}
                 {g.anchor && (
                   <g className="pin" transform={`translate(${g.anchor[0]} ${g.anchor[1]}) scale(${scale})`} role="button"
-                    aria-label={`Finding ${m.label}`} onClick={() => onSelect(m.key)}>
+                    aria-label={t("Finding {n}", { n: m.label })} onClick={() => onSelect(m.key)}>
                     <path d="M0 0 C-3 -9 -14 -13 -14 -24 A14 14 0 1 1 14 -24 C14 -13 3 -9 0 0Z" />
                     <text y={-23.5}>{m.label}</text>
                   </g>
@@ -166,18 +168,18 @@ export function SheetCanvas({ project, sheet, marks, selected, focus, onSelect, 
           </g>
         ))}
       </svg>
-      <div className="layers" role="group" aria-label="What to show on the sheet">
-        {LAYERS.map(([key, label]) => (
+      <div className="layers" role="group" aria-label={t("What to show on the sheet")}>
+        {LAYERS.map((key) => (
           <button key={key} aria-pressed={layer === key} onClick={() => setLayer(key)}>
-            {key === "corrections" ? marksLabel ?? label : label}</button>
+            {key === "corrections" ? marksLabel ?? layerName(key) : layerName(key)}</button>
         ))}
       </div>
       {layer === "read" && <p className="readout" role="status">{readSummary(sheet)}</p>}
       {layer === "corrections" && caption && <p className="readout hint" role="status">{caption}</p>}
       <div className="zoomer">
-        <button onClick={() => zoom(0.75)} aria-label="Zoom in">+</button>
-        <button onClick={() => zoom(1.33)} aria-label="Zoom out">−</button>
-        <button onClick={fit}>Fit sheet</button>
+        <button onClick={() => zoom(0.75)} aria-label={t("Zoom in")}>+</button>
+        <button onClick={() => zoom(1.33)} aria-label={t("Zoom out")}>−</button>
+        <button onClick={fit}>{t("Fit sheet")}</button>
       </div>
     </div>
   );

@@ -89,6 +89,10 @@ JSON).
 
 To see the whole flow without clicking: `python scripts/demo.py`.
 
+**A prepared demonstration.** `scriptsun_prepare_demo.cmd` makes a made up demonstration office in `data/demo` ahead of
+time (about 20 minutes with the local model; `--only french` takes a few). Then `rp serve --data data/demo` and sign in
+with the account written in `data/demo/DEMO_LOGIN.txt`. The interface opens in French; FR and EN switch it.
+
 **Picture search suggestions ("Look here").** Optional, and computed outside the app on a GPU machine:
 `scripts/find_verify_pack.py` cuts the drawing set into pictures, `scripts/find_verify_cluster.py` runs there, and
 

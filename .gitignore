@@ -102,6 +102,7 @@ frontend/node_modules/
 
 # Application data written by the running app (uploads, runs, drafts)
 data/app/
+data/demo/
 
 # Evaluation output: only the findings that the docs cite are shared; row-level logs and the generated corpus stay local
 !reports/extractor_eval/

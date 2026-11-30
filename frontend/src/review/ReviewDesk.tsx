@@ -10,6 +10,7 @@ import { LookHerePanel, thing } from "./LookHere";
 import { Resubmission } from "./Resubmission";
 import { SignOffDrawer } from "./SignOff";
 import { noteShape, shapesOf, suggestedShape, type LookHere, type BackCheck, type Clause, type CorrectionList, type Determination, type NoteRef, type Reading, type View } from "./types";
+import { LanguageSwitch, t } from "../i18n";
 
 interface Data {
   project: Project; view: View | null; list: CorrectionList;
@@ -22,9 +23,9 @@ function ReadWarning({ sheets }: { sheets: View["sheets"] }) {
   const without = sheets.filter((s) => s.reader?.kind === "rules").length;
   if (!without) return null;
   return (
-    <p className="notice-line" role="note">{without === sheets.length ? "These drawings were" : `${without} of ${sheets.length} sheets were`} read
-      without the trained drawing model. Checks that count or measure doors and windows can miss many of them. Ask your
-      administrator to install the model and upload the drawings again.</p>
+    <p className="notice-line" role="note">{without === sheets.length ? t("These drawings were read without the trained drawing model.")
+      : t("{n} of {total} sheets were read without the trained drawing model.", { n: without, total: sheets.length })}{" "}
+      {t("Checks that count or measure doors and windows can miss many of them. Ask your administrator to install the model and upload the drawings again.")}</p>
   );
 }
 
@@ -142,8 +143,8 @@ export function ReviewDesk({ user }: { user: User }) {
   }, [data, selected, tab, signing, canDecide, opened, located, actions, select]);
 
   if (!data) {
-    return <div className="centre">{problem ? <><Problem text={problem} /><Link to="/">Back to my work</Link></>
-      : <Spinner label="Opening the review desk" />}</div>;
+    return <div className="centre">{problem ? <><Problem text={problem} /><Link to="/">{t("Back to my work")}</Link></>
+      : <Spinner label={t("Opening the review desk")} />}</div>;
   }
   const { project, view, list } = data;
   const current = view?.sheets.find((s) => s.index === sheet) ?? view?.sheets[0];
@@ -189,14 +190,15 @@ export function ReviewDesk({ user }: { user: User }) {
   return (
     <div className="desk">
       <header className="deskbar">
-        <Link to={`/submissions/${project.id}`} className="back" aria-label="Back to the submission"><Logo /></Link>
-        <div className="what"><strong>{project.name}</strong><small>{project.plan} · round {list.cycle}</small></div>
+        <Link to={`/submissions/${project.id}`} className="back" aria-label={t("Back to the submission")}><Logo /></Link>
+        <div className="what"><strong>{project.name}</strong><small>{project.plan} · {t("round {n}", { n: list.cycle })}</small></div>
         <div className="progressline">
           {total > 0 && <><progress max={total} value={done} />
-            <span>{done} of {total} requirements{waiting > 0 && `, ${waiting} comments to review`}</span></>}
+            <span>{t("{settled} of {total} requirements", { settled: done, total })}{waiting > 0 && `, ${t("{n} comments to review", { n: waiting })}`}</span></>}
         </div>
-        <Link to="/">My work</Link>
-        <button className="primary" onClick={() => setSigning(true)}>Sign off and export</button>
+        <Link to="/">{t("My work")}</Link>
+        <LanguageSwitch />
+        <button className="primary" onClick={() => setSigning(true)}>{t("Sign off and export")}</button>
       </header>
       <div className="stagearea">
         {current ? (
@@ -204,19 +206,19 @@ export function ReviewDesk({ user }: { user: User }) {
             selected={tab === "lookhere" ? (looking && suggested[looking.place]?.sheet === current.index ? `hint:${looking.place}` : null)
               : selected ?? (note && note.sheet === current.index ? "note" : null)}
             focus={focus} onSelect={tab === "lookhere" ? () => {} : select} layer={layer} setLayer={setLayer}
-            marksLabel={tab === "lookhere" ? "Suggestions" : undefined}
+            marksLabel={tab === "lookhere" ? t("Suggestions") : undefined}
             caption={tab === "lookhere" && looking && hints.length
-              ? `Picture search suggestion for ${thing(looking.what)}. It can be wrong.` : undefined} />
-        ) : <div className="canvas none"><p>The drawings have not been read yet.</p></div>}
+              ? t("Picture search suggestion for {thing}. It can be wrong.", { thing: t(thing(looking.what)) }) : undefined} />
+        ) : <div className="canvas none"><p>{t("The drawings have not been read yet.")}</p></div>}
         {view && view.sheets.length > 1 && (
-          <nav className="filmstrip" aria-label="Sheets">
+          <nav className="filmstrip" aria-label={t("Sheets")}>
             {view.sheets.map((s) => {
               const n = tab === "lookhere" ? suggested.filter((p) => p.sheet === s.index).length
                 : list.items.filter((i) => !i.dropped && places.get(i.key)?.some((p) => p.sheet === s.index)).length;
               return (
                 <button key={s.index} aria-current={s.index === current?.index} onClick={() => setSheet(s.index)}>
                   <img src={`/api/projects/${project.id}/sheets/${s.index}/backdrop.png`} alt="" loading="lazy" />
-                  <span>Sheet {s.index + 1}</span>{n > 0 && <b className={tab === "lookhere" ? "hint" : undefined}>{n}</b>}
+                  <span>{t("Sheet {n}", { n: s.index + 1 })}</span>{n > 0 && <b className={tab === "lookhere" ? "hint" : undefined}>{n}</b>}
                 </button>
               );
             })}
@@ -224,22 +226,22 @@ export function ReviewDesk({ user }: { user: User }) {
         )}
         {running.map((j) => (
           <div className="floating" key={j.id} role="status">
-            <progress max={1} value={j.progress} /><span>{j.message || "Working"}</span>
+            <progress max={1} value={j.progress} /><span>{j.message || t("Working")}</span>
           </div>
         ))}
       </div>
       <aside className="inspector">
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={tab === "corrections"} onClick={() => setTab("corrections")}>
-            Corrections <span className="count">{list.items.length}</span></button>
+            {t("Corrections")} <span className="count">{list.items.length}</span></button>
           <button role="tab" aria-selected={tab === "requirements"} onClick={() => setTab("requirements")}>
-            Requirements <span className="count">{data.clauses.length}</span></button>
+            {t("Requirements")} <span className="count">{data.clauses.length}</span></button>
           {data.rounds?.available && (
             <button role="tab" aria-selected={tab === "resubmission"} onClick={() => setTab("resubmission")}>
-              Resubmission <span className="count">{data.rounds.comments}</span></button>
+              {t("Resubmission")} <span className="count">{data.rounds.comments}</span></button>
           )}
           {data.look?.available && (
-            <button role="tab" aria-selected={tab === "lookhere"} onClick={() => setTab("lookhere")}>Look here</button>
+            <button role="tab" aria-selected={tab === "lookhere"} onClick={() => setTab("lookhere")}>{t("Look here")}</button>
           )}
         </div>
         <div className="scroll">
@@ -261,8 +263,8 @@ export function ReviewDesk({ user }: { user: User }) {
           )}
         </div>
         {tab === "corrections" && list.items.length > 0 && (
-          <footer className="keys"><kbd>J</kbd><kbd>K</kbd> move <kbd>Enter</kbd> zoom <kbd>A</kbd> accept <kbd>E</kbd> edit
-            <kbd>D</kbd> dismiss <kbd>Esc</kbd> whole sheet</footer>
+          <footer className="keys"><kbd>J</kbd><kbd>K</kbd> {t("move")} <kbd>Enter</kbd> {t("zoom")} <kbd>A</kbd> {t("accept")} <kbd>E</kbd> {t("edit")}
+            <kbd>D</kbd> {t("dismiss")} <kbd>Esc</kbd> {t("whole sheet")}</footer>
         )}
       </aside>
       {signing && <SignOffDrawer project={project.id} list={list} canSign={canDecide} close={() => setSigning(false)} reload={load} />}

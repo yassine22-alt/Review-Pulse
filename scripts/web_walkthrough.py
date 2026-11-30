@@ -61,7 +61,7 @@ def main(out: Path) -> None:
 
     app = create_app(work / "data", llm=lambda: Assisting(), workers=1)
     password = secrets.token_urlsafe(18)
-    app.state.accounts.create_organisation("Demo Permit Office", "ada@example.test", "Ada Martin", password)
+    app.state.accounts.create_organisation("Atlas Demo Permit Office", "salma@example.test", "Salma Idrissi", password)
     port = free_port()
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
@@ -77,6 +77,8 @@ def main(out: Path) -> None:
         except Exception:
             browser = pw.chromium.launch(channel="chrome")
         context = browser.new_context(viewport={"width": 1360, "height": 860})
+        # the steps below are written against the English interface; French is checked at the end
+        context.add_init_script("if (!localStorage.getItem('reviewpulse.lang')) localStorage.setItem('reviewpulse.lang', 'en')")
 
         def watch(page):
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -90,7 +92,7 @@ def main(out: Path) -> None:
         page.goto(base)
         expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         shot("1_sign_in")
-        page.get_by_label("Email").fill("ada@example.test")
+        page.get_by_label("Email").fill("salma@example.test")
         page.get_by_label("Password").fill("not the password at all")
         page.get_by_role("button", name="Sign in").click()
         expect(page.get_by_role("alert")).to_contain_text("not right")
@@ -100,13 +102,13 @@ def main(out: Path) -> None:
         shot("2_empty_queue")
 
         page.get_by_role("button", name="New submission").click()
-        page.get_by_label("Name of the submission").fill("12 Elm Street, permit 2026-0413")
+        page.get_by_label("Name of the submission").fill("Lot 12, Riad district, permit 2026-0413")
         page.get_by_label("Building use").fill("Residential, one or two homes")
-        page.get_by_label("Location").fill("Aachen")
+        page.get_by_label("Location").fill("Rabat")
         shot("2b_new_submission")
         page.get_by_role("button", name="Open it").click()
-        expect(page.get_by_role("heading", name="12 Elm Street, permit 2026-0413")).to_be_visible()
-        expect(page.get_by_text("Residential, one or two homes · Aachen")).to_be_visible()
+        expect(page.get_by_role("heading", name="Lot 12, Riad district, permit 2026-0413")).to_be_visible()
+        expect(page.get_by_text("Residential, one or two homes · Rabat")).to_be_visible()
         inputs = page.locator("input[type=file]")
         inputs.nth(0).set_input_files(str(drawing))
         expect(page.get_by_text(drawing.name)).to_be_visible(timeout=30000)
@@ -193,9 +195,9 @@ def main(out: Path) -> None:
         expect(failing.get_by_role("button", name="Accept A")).to_be_visible(timeout=30000)
         page.locator("body").press("a")
         expect(failing.locator(".decided")).to_have_text("Accepted", timeout=30000)
-        expect(failing.get_by_text("Accepted by Ada Martin")).to_be_visible()
+        expect(failing.get_by_text("Accepted by Salma Idrissi")).to_be_visible()
         # the comment is given to a person with a date
-        failing.get_by_label("Assigned to").select_option("Ada Martin")
+        failing.get_by_label("Assigned to").select_option("Salma Idrissi")
         failing.get_by_label("Due").fill("2026-12-04")
         failing.get_by_role("button", name="Save assignment").click()
         expect(failing.get_by_role("button", name="Save assignment")).to_have_count(0, timeout=30000)
@@ -250,7 +252,7 @@ def main(out: Path) -> None:
         page.get_by_role("tab", name="Corrections").click()
         mine = page.locator(".item").filter(has_text="Show the exit door on the ground floor plan")
         mine.locator(".head").click()
-        expect(mine.get_by_text("Written by Ada Martin")).to_be_visible()
+        expect(mine.get_by_text("Written by Salma Idrissi")).to_be_visible()
         # the filters narrow the list and say so, and "Show all" brings every item back
         every = page.locator(".cards .item").count()
         narrowed = []
@@ -273,7 +275,7 @@ def main(out: Path) -> None:
         page.get_by_role("button", name="Sign off and export").click()
         drawer = page.get_by_role("dialog")
         drawer.get_by_role("button", name="Sign", exact=True).first.click()
-        expect(drawer.get_by_text("by Ada Martin").first).to_be_visible(timeout=30000)
+        expect(drawer.get_by_text("by Salma Idrissi").first).to_be_visible(timeout=30000)
         shot("7_sign_off")
         for label in ("Correction letter", "Marked up drawings", "Review record", "Spreadsheet", "BCF issues"):
             href = drawer.get_by_role("link", name=re.compile(label)).get_attribute("href")
@@ -288,11 +290,11 @@ def main(out: Path) -> None:
         page.get_by_role("link", name="My work").first.click()
         expect(page.get_by_role("heading", name=re.compile("Comments assigned to you"))).to_be_visible(timeout=60000)
         expect(page.get_by_text("Due 2026-12-04")).to_be_visible()
-        expect(page.get_by_text("12 Elm Street, permit 2026-0413").first).to_be_visible()
+        expect(page.get_by_text("Lot 12, Riad district, permit 2026-0413").first).to_be_visible()
         shot("8_queue")
 
         # the applicant resubmits: the earlier drawing is kept and last round's comments are read against the new one
-        page.locator(".lane .queue a").filter(has=page.locator(".title", has_text=re.compile("^12 Elm Street, permit 2026-0413"))).click()
+        page.locator(".lane .queue a").filter(has=page.locator(".title", has_text=re.compile("^Lot 12, Riad district, permit 2026-0413"))).click()
         revised = Path(make_plan(work / "revised", png=False)["pdf"])             # the same plan, the door no longer narrow
         revised_name = revised.with_name("revised_" + revised.name)
         revised.rename(revised_name)
@@ -307,18 +309,19 @@ def main(out: Path) -> None:
         page.get_by_role("link", name="My work").first.click()
 
         page.get_by_role("link", name="Team").click()
-        page.get_by_label("Email").fill("rene@example.test")
+        page.get_by_label("Email").fill("youssef@example.test")
         page.get_by_role("button", name="Create invitation").click()
         link = page.locator(".notice code").inner_text()
         shot("9_team")
 
         other = browser.new_context(viewport={"width": 1360, "height": 860})
+        other.add_init_script("if (!localStorage.getItem('reviewpulse.lang')) localStorage.setItem('reviewpulse.lang', 'en')")
         guest = other.new_page()
         watch(guest)
         guest.goto(link)
-        expect(guest.get_by_role("heading", name="Join Demo Permit Office")).to_be_visible()
+        expect(guest.get_by_role("heading", name="Join Atlas Demo Permit Office")).to_be_visible()
         guest.screenshot(path=str(out / "10_invitation.png"))
-        guest.get_by_label("Your full name").fill("Rene Dubois")
+        guest.get_by_label("Your full name").fill("Youssef Amrani")
         guest.get_by_label("Choose a password").fill(secrets.token_urlsafe(18))
         guest.get_by_role("button", name="Create my account").click()
         expect(guest.get_by_role("heading", name="My work")).to_be_visible()
@@ -329,6 +332,29 @@ def main(out: Path) -> None:
         expect(page.get_by_role("heading", name="My work")).to_be_visible()
         shot("11_phone_queue")
         wide = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
+
+        # the French interface: the screens a demonstration shows, at desk and phone width; none may scroll sideways
+        too_wide = "document.documentElement.scrollWidth > window.innerWidth + 1"
+        page.get_by_role("group", name="Langue / Language").get_by_role("button", name="FR").click()
+        for width, height, tag in ((1360, 860, ""), (390, 800, "_phone")):
+            page.set_viewport_size({"width": width, "height": height})
+            page.evaluate("location.hash = '#/'")
+            expect(page.get_by_role("heading", name="Mes dossiers")).to_be_visible()
+            expect(page.locator(".readiness strong").first).to_be_visible(timeout=60000)
+            shot(f"fr_queue{tag}")
+            wide = wide or page.evaluate(too_wide)
+            page.locator(".queue.board a").first.click()
+            expect(page.get_by_role("link", name="Ouvrir le poste d'examen")).to_be_visible(timeout=60000)
+            shot(f"fr_submission{tag}")
+            wide = wide or page.evaluate(too_wide)
+            page.get_by_role("link", name="Ouvrir le poste d'examen").click()
+            expect(page.get_by_role("tab", name=re.compile("Exigences"))).to_be_visible(timeout=60000)
+            page.wait_for_timeout(1500)
+            shot(f"fr_desk{tag}")
+            wide = wide or page.evaluate(too_wide)
+        page.set_viewport_size({"width": 1360, "height": 860})
+        page.evaluate("location.hash = '#/'")
+        page.get_by_role("group", name="Langue / Language").get_by_role("button", name="EN").click()
         page.get_by_role("button", name="Sign out").click()
         expect(page.get_by_role("heading", name="Sign in")).to_be_visible()
         browser.close()
