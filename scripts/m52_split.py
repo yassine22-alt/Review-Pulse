@@ -62,9 +62,12 @@ def main() -> None:
         from reviewpulse.rules import _m52_before as before
         from reviewpulse.rules import clauses as after
 
-        real_find = after._find_tables
+        real_find, real_ocr = after._find_tables, after._ocr_if_scanned
         summary = {}
-        for name, rel in {**HELD_OUT, **DEVELOPMENT}.items():
+        # the scanned document is read last: reading its pages by OCR takes much longer than everything else together
+        order = {**HELD_OUT, **DEVELOPMENT}
+        order = {**{k: v for k, v in order.items() if k != "CASA"}, **({"CASA": order["CASA"]} if "CASA" in order else {})}
+        for name, rel in order.items():
             path = ROOT / rel
             if not path.is_file():
                 summary[name] = {"downloaded": False}
@@ -82,6 +85,23 @@ def main() -> None:
                 return [tuple(r) for r in got["rows"]], got["late"]
 
             before._find_tables = after._find_tables = tables
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+            def scanned(page, blocks, digest=digest, name=name):
+                """A scanned page is read once, for both splitters (their OCR is the same), and kept for a rerun."""
+                if sum(len(b.strip()) for b in blocks) >= after.SCANNED_MAX_CHARS or not page.get_images(full=True):
+                    return blocks
+                file = out / "ocr" / f"{digest}_{page.number}.json"
+                if file.is_file():
+                    return json.loads(file.read_text(encoding="utf-8"))
+                began = time.time()
+                got = real_ocr(page, blocks)
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
+                print(f"  {name}: scanned page {page.number + 1} read in {time.time() - began:.0f} s", flush=True)
+                return got
+
+            before._ocr_if_scanned = after._ocr_if_scanned = scanned
             print(f"{name}: splitting before and after (the first may take many minutes)", flush=True)
             _, old = before.split_document(path)
             _, new = after.split_document(path)

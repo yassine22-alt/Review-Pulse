@@ -1,7 +1,8 @@
 @echo off
 rem The test of requirements that can be read on their own (docs/progress/M52): old and new splitter on six documents.
-rem About 30 minutes on this laptop (one scanned document to read by OCR, one with tables on 106 pages). No model server needed.
-rem Safe to stop and run again: the tables already read are kept. When it ends, tell me; do not open the key_ files.
+rem The first five documents take about 30 minutes; the scanned one (CASA) comes last and is much slower: each page is
+rem printed as it is read. No model server needed. Safe to stop and run again: tables and scanned pages are kept.
+rem When it ends, tell me; do not open the key_ files.
 cd /d "%~dp0.."
 set PYTHONPATH=src
 set PYTHONIOENCODING=utf-8

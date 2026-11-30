@@ -70,3 +70,9 @@ author names are not confirmed.
 A trial of the script on a tiny made up PDF showed that the blinding is only partial: an entry of the new splitter often shows
 its introducing sentence or column names on a line of their own, so the judge can often tell which splitter made it. The
 definition of usable is applied to what is shown either way. The comparison should be read with that in mind.
+
+## A change to how the script runs (before any result)
+
+The first start spent more than half an hour on CASA, a scan, without finishing: its OCR ran once for each splitter although
+both read scanned pages the same way. The script now reads each scanned page once for both, keeps it for a rerun, and takes
+CASA last. No sample had been made. The measures and marks are unchanged.
