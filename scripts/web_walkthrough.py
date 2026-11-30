@@ -131,9 +131,29 @@ def main(out: Path) -> None:
         clause.get_by_role("button", name="Get a second reading").click(timeout=120000)
         approve = clause.get_by_role("button", name="Approve this check")
         expect(approve).to_be_visible(timeout=120000)
+        expect(approve).to_be_disabled()
+        if clause.locator(".confirm input[type=checkbox]").count():
+            clause.locator(".confirm input[type=checkbox]").check()
+        # the reviewer judges the worked cases first; here wrongly at first, which must block the approval
+        worked = clause.locator(".worked")
+        cards = worked.locator("li:has(fieldset)")
+        expect(cards.first).to_be_visible(timeout=60000)
+        expect(worked.locator(".verdict")).to_have_count(0)                          # nothing of the check's answers yet
+        for k in range(cards.count()):
+            cards.nth(k).get_by_label("Nothing to correct").check()
+        worked.get_by_role("button", name="Compare with the check").click()
+        expect(worked.get_by_role("alert")).to_contain_text("disagrees with you")
+        expect(approve).to_be_disabled()
+        shot("4_desk_cases_disagree")
+        wrong = worked.locator("li.differs")
+        ids = [cards.nth(k) for k in range(cards.count()) if "differs" in (cards.nth(k).get_attribute("class") or "")]
+        assert ids and wrong.count() == len(ids)
+        for card in ids:
+            card.get_by_label("Needs a correction").check()
+        worked.get_by_role("button", name="Compare with the check").click()
+        expect(worked.get_by_role("status")).to_contain_text("The check agrees")
+        expect(approve).to_be_enabled()
         shot("4_desk_approve")
-        if clause.get_by_role("checkbox").count():
-            clause.get_by_role("checkbox").check()
         approve.click()
         expect(page.get_by_role("heading", name="Covered by an approved check")).to_be_visible(timeout=60000)
         page.get_by_text("Let the tool propose measured checks").click()

@@ -469,6 +469,99 @@ def review_clause(store: Store, pid: str, clause_id: str, llm_factory: Callable[
     return entry
 
 
+# -- worked cases: the reviewer judges them before the check's answers are shown (docs/progress/M50) --------------------------
+CASES_GATE_AT_MOST = 10     # M50 missed its mark on how many cases rules need: only rules within it must have theirs judged
+
+
+def _cases(store: Store, pid: str, entry: dict) -> tuple[list[dict], list[str], str]:
+    """(the cases with the check's own answers, what the check looks at, a mark of the rule they were made from)."""
+    from ..interpreter import cases
+
+    if entry["status"] != "DRAFTED":
+        raise ValueError("there is no rule for this clause")
+    program = Program.model_validate(entry["program"])
+    _, inputs, _ = _plan(store, pid)
+    made = cases.worked_cases(program, inputs.bindings)
+    mark = hashlib.sha256(json.dumps([entry["program"], [c["id"] for c in made]], sort_keys=True).encode()).hexdigest()[:16]
+    return made, cases.looks_at(program, inputs.bindings), mark
+
+
+def _attempts(entry: dict, mark: str) -> list[dict]:
+    kept = entry.get("case_check") or {}
+    return kept.get("attempts", []) if kept.get("mark") == mark else []
+
+
+def _compared(made: list[dict], answers: dict[str, str]) -> list[dict]:
+    return [{"id": c["id"], "yours": answers[c["id"]], "check": c["answer"],
+             "agrees": None if answers[c["id"]] == "unsure" else answers[c["id"]] == c["answer"]} for c in made]
+
+
+def worked_cases(store: Store, pid: str, clause_id: str) -> dict:
+    """The cases to judge. The check's answers are not sent: a reviewer who has not answered yet cannot see them."""
+    from ..interpreter.cases import NoCases
+
+    _, entry = _entry(store, pid, clause_id)
+    try:
+        made, looks, mark = _cases(store, pid, entry)
+    except NoCases as e:
+        return {"available": False, "why": str(e)}
+    out = {"available": True, "required": len(made) <= CASES_GATE_AT_MOST, "looks_at": looks,
+           "cases": [{"id": c["id"], "groups": c["groups"]} for c in made]}
+    attempts = _attempts(entry, mark)
+    if attempts:                                     # already compared once: the same screen is shown again
+        out["answers"] = attempts[-1]["answers"]
+        out["results"] = _compared(made, attempts[-1]["answers"])
+    return out
+
+
+def answer_cases(store: Store, pid: str, clause_id: str, answers: dict[str, str], reviewer: str) -> dict:
+    """Record a reviewer's answers and only then say what the check answers. Every attempt is kept."""
+    from ..interpreter.cases import ANSWERS
+
+    if not reviewer.strip():
+        raise ValueError("a reviewer name is required")
+    _, entry = _entry(store, pid, clause_id)
+    made, _, mark = _cases(store, pid, entry)
+    if set(answers) != {c["id"] for c in made} or not set(answers.values()) <= {*ANSWERS, "unsure"}:
+        raise ValueError("answer every case, each with: needs a correction, nothing to correct, or cannot say")
+    with _lock(pid):
+        results, entry = _entry(store, pid, clause_id)
+        attempts = [*_attempts(entry, mark), {"by": reviewer.strip(), "at": _now(), "answers": answers}]
+        entry["case_check"] = {"mark": mark, "attempts": attempts}
+        _save(store, pid, results)
+    return {"results": _compared(made, answers), "attempts": len(attempts)}
+
+
+def _case_record(store: Store, pid: str, entry: dict) -> dict:
+    """What the approval keeps about the cases. Raises while the reviewer's answers and the check do not agree."""
+    from ..interpreter.cases import NoCases
+
+    try:
+        made, _, mark = _cases(store, pid, entry)
+    except NoCases as e:
+        return {"cases": 0, "why_none": str(e)}
+    attempts = _attempts(entry, mark)
+    required = len(made) <= CASES_GATE_AT_MOST
+    if not attempts:
+        if not required:
+            return {"cases": len(made), "required": False, "agreed": 0, "attempts": 0}
+        raise ValueError("judge the worked cases of this check first")
+    last = attempts[-1]["answers"]
+    compared = _compared(made, last)
+    wrong = sum(r["agrees"] is False for r in compared)
+    if wrong and required:
+        raise ValueError(f"the check disagrees with your answer on {wrong} of {len(made)} cases: it cannot be approved. "
+                         "Mark it as wrong, or change an answer you gave in error (the change is recorded)")
+    judged = sum(r["agrees"] is True for r in compared)
+    if not judged and required:
+        raise ValueError("you could not judge any case, so nothing shows this check does what the requirement asks")
+    first = attempts[0]["answers"]
+    return {"cases": len(made), "required": required, "agreed": judged, "disagreed": wrong,
+            "cannot_say": len(made) - judged - wrong, "attempts": len(attempts),
+            "changed_after_seeing": sum(first[k] != last[k] for k in last), "answers": last,
+            "first_answers": first}
+
+
 def decide_clause(store: Store, pid: str, clause_id: str, action: str, reviewer: str, note: str,
                   acknowledge: bool, llm_factory: Callable[[], object | None]) -> dict:
     """approve (named reviewer; the critic's notes are kept), reject, or reset to pending."""
@@ -484,10 +577,11 @@ def decide_clause(store: Store, pid: str, clause_id: str, action: str, reviewer:
         artifact = ReviewArtifact.model_validate(entry["review"])
         approved = approve_program(Program.model_validate(entry["program"]), context, inputs, artifact, reviewer,
                                    acknowledge=acknowledge)
+        judged = _case_record(store, pid, entry)        # asked last: the older conditions name their own reason first
         notes = [i.message for i in artifact.review.issues] + list(artifact.review.limitations)
         update = {"approved_program": approved.model_copy(update={"id": rule_id(clause_id)}).model_dump(mode="json"),
                   "decision": {"state": "approved", "by": reviewer.strip(), "at": _now(), "note": note.strip(),
-                               "acknowledged_notes": notes if acknowledge else []}}
+                               "acknowledged_notes": notes if acknowledge else [], "worked_cases": judged}}
     elif action == "reject":
         if not reviewer.strip():
             raise ValueError("a reviewer name is required")

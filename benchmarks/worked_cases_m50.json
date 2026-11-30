@@ -1,0 +1,2211 @@
+{
+ "seed": 20261130,
+ "rules": 603,
+ "rules with cases": 603,
+ "no cases": {},
+ "cases a reviewer answers": {
+  "median": 6,
+  "95 in 100 at most": 12,
+  "most": 19
+ },
+ "kinds": {
+  "comparison turned round": {
+   "errors that change an answer": 552,
+   "change nothing": 0,
+   "caught": 552,
+   "share caught": 1.0,
+   "examples missed": []
+  },
+  "at least / more than swapped": {
+   "errors that change an answer": 552,
+   "change nothing": 0,
+   "caught": 551,
+   "share caught": 0.9982,
+   "examples missed": [
+    {
+     "intended": {
+      "id": "dining_exception",
+      "title": "dining exception",
+      "document": "illustrative-fixture",
+      "exemption": {
+       "node": "all",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "vertical_exempt"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_decor"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_services"
+        },
+        {
+         "node": "lt",
+         "left": {
+          "node": "div",
+          "left": {
+           "node": "fact",
+           "entity": "building",
+           "name": "mezzanine_area"
+          },
+          "right": {
+           "node": "fact",
+           "entity": "building",
+           "name": "combined_area"
+          }
+         },
+         "right": {
+          "node": "literal",
+          "value": 0.25
+         }
+        }
+       ]
+      },
+      "requirement": {
+       "node": "fact",
+       "entity": "building",
+       "name": "route_exists"
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 103,
+        "quote": "1 A dining area needs an accessible route unless all conditions of the scoped mezzanine exception hold."
+       }
+      ]
+     },
+     "wrong": {
+      "id": "dining_exception",
+      "title": "dining exception",
+      "document": "illustrative-fixture",
+      "exemption": {
+       "node": "all",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "vertical_exempt"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_decor"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_services"
+        },
+        {
+         "node": "le",
+         "left": {
+          "node": "div",
+          "left": {
+           "node": "fact",
+           "entity": "building",
+           "name": "mezzanine_area"
+          },
+          "right": {
+           "node": "fact",
+           "entity": "building",
+           "name": "combined_area"
+          }
+         },
+         "right": {
+          "node": "literal",
+          "value": 0.25
+         }
+        }
+       ]
+      },
+      "requirement": {
+       "node": "fact",
+       "entity": "building",
+       "name": "route_exists"
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 103,
+        "quote": "1 A dining area needs an accessible route unless all conditions of the scoped mezzanine exception hold."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "limit changed": {
+   "errors that change an answer": 551,
+   "change nothing": 0,
+   "caught": 550,
+   "share caught": 0.9982,
+   "examples missed": [
+    {
+     "intended": {
+      "id": "dining_exception",
+      "title": "dining exception",
+      "document": "illustrative-fixture",
+      "exemption": {
+       "node": "all",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "vertical_exempt"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_decor"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_services"
+        },
+        {
+         "node": "lt",
+         "left": {
+          "node": "div",
+          "left": {
+           "node": "fact",
+           "entity": "building",
+           "name": "mezzanine_area"
+          },
+          "right": {
+           "node": "fact",
+           "entity": "building",
+           "name": "combined_area"
+          }
+         },
+         "right": {
+          "node": "literal",
+          "value": 0.25
+         }
+        }
+       ]
+      },
+      "requirement": {
+       "node": "fact",
+       "entity": "building",
+       "name": "route_exists"
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 103,
+        "quote": "1 A dining area needs an accessible route unless all conditions of the scoped mezzanine exception hold."
+       }
+      ]
+     },
+     "wrong": {
+      "id": "dining_exception",
+      "title": "dining exception",
+      "document": "illustrative-fixture",
+      "exemption": {
+       "node": "all",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "vertical_exempt"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_decor"
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "same_services"
+        },
+        {
+         "node": "lt",
+         "left": {
+          "node": "div",
+          "left": {
+           "node": "fact",
+           "entity": "building",
+           "name": "mezzanine_area"
+          },
+          "right": {
+           "node": "fact",
+           "entity": "building",
+           "name": "combined_area"
+          }
+         },
+         "right": {
+          "node": "literal",
+          "value": 0.26
+         }
+        }
+       ]
+      },
+      "requirement": {
+       "node": "fact",
+       "entity": "building",
+       "name": "route_exists"
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 103,
+        "quote": "1 A dining area needs an accessible route unless all conditions of the scoped mezzanine exception hold."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "and / or swapped": {
+   "errors that change an answer": 421,
+   "change nothing": 0,
+   "caught": 421,
+   "share caught": 1.0,
+   "examples missed": []
+  },
+  "not added or removed": {
+   "errors that change an answer": 568,
+   "change nothing": 0,
+   "caught": 568,
+   "share caught": 1.0,
+   "examples missed": []
+  },
+  "every / at least one swapped": {
+   "errors that change an answer": 267,
+   "change nothing": 0,
+   "caught": 267,
+   "share caught": 1.0,
+   "examples missed": []
+  },
+  "exception removed": {
+   "errors that change an answer": 66,
+   "change nothing": 0,
+   "caught": 0,
+   "share caught": 0.0,
+   "examples missed": [
+    {
+     "intended": {
+      "id": "r10",
+      "title": "rule 10",
+      "document": "made up",
+      "applicability": {
+       "node": "le",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "clear_width"
+       },
+       "right": {
+        "node": "literal",
+        "value": 900,
+        "unit": "mm"
+       }
+      },
+      "exemption": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 12,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "any",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "is_fire_rated"
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.1,
+          "unit": "m"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r10",
+      "title": "rule 10",
+      "document": "made up",
+      "applicability": {
+       "node": "le",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "clear_width"
+       },
+       "right": {
+        "node": "literal",
+        "value": 900,
+        "unit": "mm"
+       }
+      },
+      "requirement": {
+       "node": "any",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "is_fire_rated"
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.1,
+          "unit": "m"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r17",
+      "title": "rule 17",
+      "document": "made up",
+      "exemption": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 7.5,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "lt",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "seats"
+         },
+         "right": {
+          "node": "literal",
+          "value": 4,
+          "unit": "count"
+         }
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "is_ground_floor"
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r17",
+      "title": "rule 17",
+      "document": "made up",
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "lt",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "seats"
+         },
+         "right": {
+          "node": "literal",
+          "value": 4,
+          "unit": "count"
+         }
+        },
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "is_ground_floor"
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r28",
+      "title": "rule 28",
+      "document": "made up",
+      "exemption": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 9,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "fact",
+           "entity": "building",
+           "name": "is_bedroom"
+          },
+          {
+           "node": "all",
+           "args": [
+            {
+             "node": "gt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "travel_distance"
+             },
+             "right": {
+              "node": "literal",
+              "value": 18,
+              "unit": "m"
+             }
+            },
+            {
+             "node": "gt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "clear_width"
+             },
+             "right": {
+              "node": "literal",
+              "value": 850,
+              "unit": "mm"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "count",
+          "collection": "doors",
+          "variable": "$thing",
+          "where": {
+           "node": "ge",
+           "left": {
+            "node": "fact",
+            "entity": "$thing",
+            "name": "sill_height"
+           },
+           "right": {
+            "node": "literal",
+            "value": 1.1,
+            "unit": "m"
+           }
+          }
+         },
+         "right": {
+          "node": "literal",
+          "value": 3,
+          "unit": "count"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r28",
+      "title": "rule 28",
+      "document": "made up",
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "fact",
+           "entity": "building",
+           "name": "is_bedroom"
+          },
+          {
+           "node": "all",
+           "args": [
+            {
+             "node": "gt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "travel_distance"
+             },
+             "right": {
+              "node": "literal",
+              "value": 18,
+              "unit": "m"
+             }
+            },
+            {
+             "node": "gt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "clear_width"
+             },
+             "right": {
+              "node": "literal",
+              "value": 850,
+              "unit": "mm"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "count",
+          "collection": "doors",
+          "variable": "$thing",
+          "where": {
+           "node": "ge",
+           "left": {
+            "node": "fact",
+            "entity": "$thing",
+            "name": "sill_height"
+           },
+           "right": {
+            "node": "literal",
+            "value": 1.1,
+            "unit": "m"
+           }
+          }
+         },
+         "right": {
+          "node": "literal",
+          "value": 3,
+          "unit": "count"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r34",
+      "title": "rule 34",
+      "document": "made up",
+      "applicability": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "clear_width"
+       },
+       "right": {
+        "node": "literal",
+        "value": 850,
+        "unit": "mm"
+       }
+      },
+      "exemption": {
+       "node": "fact",
+       "entity": "building",
+       "name": "has_handrail"
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "le",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.4,
+          "unit": "m"
+         }
+        },
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "not",
+           "args": [
+            {
+             "node": "lt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "seats"
+             },
+             "right": {
+              "node": "literal",
+              "value": 50,
+              "unit": "count"
+             }
+            }
+           ]
+          },
+          {
+           "node": "any",
+           "args": [
+            {
+             "node": "le",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "slope"
+             },
+             "right": {
+              "node": "literal",
+              "value": 0.12
+             }
+            },
+            {
+             "node": "lt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "travel_distance"
+             },
+             "right": {
+              "node": "literal",
+              "value": 30,
+              "unit": "m"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r34",
+      "title": "rule 34",
+      "document": "made up",
+      "applicability": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "clear_width"
+       },
+       "right": {
+        "node": "literal",
+        "value": 850,
+        "unit": "mm"
+       }
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "le",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.4,
+          "unit": "m"
+         }
+        },
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "not",
+           "args": [
+            {
+             "node": "lt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "seats"
+             },
+             "right": {
+              "node": "literal",
+              "value": 50,
+              "unit": "count"
+             }
+            }
+           ]
+          },
+          {
+           "node": "any",
+           "args": [
+            {
+             "node": "le",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "slope"
+             },
+             "right": {
+              "node": "literal",
+              "value": 0.12
+             }
+            },
+            {
+             "node": "lt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "travel_distance"
+             },
+             "right": {
+              "node": "literal",
+              "value": 30,
+              "unit": "m"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r47",
+      "title": "rule 47",
+      "document": "made up",
+      "exemption": {
+       "node": "lt",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 12,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "le",
+           "left": {
+            "node": "fact",
+            "entity": "building",
+            "name": "slope"
+           },
+           "right": {
+            "node": "literal",
+            "value": 0.12
+           }
+          },
+          {
+           "node": "lt",
+           "left": {
+            "node": "fact",
+            "entity": "building",
+            "name": "clear_width"
+           },
+           "right": {
+            "node": "literal",
+            "value": 1200,
+            "unit": "mm"
+           }
+          }
+         ]
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.4,
+          "unit": "m"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r47",
+      "title": "rule 47",
+      "document": "made up",
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "le",
+           "left": {
+            "node": "fact",
+            "entity": "building",
+            "name": "slope"
+           },
+           "right": {
+            "node": "literal",
+            "value": 0.12
+           }
+          },
+          {
+           "node": "lt",
+           "left": {
+            "node": "fact",
+            "entity": "building",
+            "name": "clear_width"
+           },
+           "right": {
+            "node": "literal",
+            "value": 1200,
+            "unit": "mm"
+           }
+          }
+         ]
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.4,
+          "unit": "m"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "applies when removed": {
+   "errors that change an answer": 137,
+   "change nothing": 0,
+   "caught": 0,
+   "share caught": 0.0,
+   "examples missed": [
+    {
+     "intended": {
+      "id": "r0",
+      "title": "rule 0",
+      "document": "made up",
+      "applicability": {
+       "node": "le",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "slope"
+       },
+       "right": {
+        "node": "literal",
+        "value": 0.083
+       }
+      },
+      "requirement": {
+       "node": "fact",
+       "entity": "building",
+       "name": "is_fire_rated"
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r0",
+      "title": "rule 0",
+      "document": "made up",
+      "requirement": {
+       "node": "fact",
+       "entity": "building",
+       "name": "is_fire_rated"
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r4",
+      "title": "rule 4",
+      "document": "made up",
+      "applicability": {
+       "node": "fact",
+       "entity": "building",
+       "name": "opens_outward"
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "floor_area"
+         },
+         "right": {
+          "node": "literal",
+          "value": 6,
+          "unit": "m2"
+         }
+        },
+        {
+         "node": "lt",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "clear_width"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1200,
+          "unit": "mm"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r4",
+      "title": "rule 4",
+      "document": "made up",
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "floor_area"
+         },
+         "right": {
+          "node": "literal",
+          "value": 6,
+          "unit": "m2"
+         }
+        },
+        {
+         "node": "lt",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "clear_width"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1200,
+          "unit": "mm"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r6",
+      "title": "rule 6",
+      "document": "made up",
+      "requirement": {
+       "node": "forall",
+       "collection": "doors",
+       "variable": "$thing",
+       "where": {
+        "node": "lt",
+        "left": {
+         "node": "fact",
+         "entity": "$thing",
+         "name": "seats"
+        },
+        "right": {
+         "node": "literal",
+         "value": 50,
+         "unit": "count"
+        }
+       },
+       "body": {
+        "node": "ge",
+        "left": {
+         "node": "fact",
+         "entity": "$thing",
+         "name": "sill_height"
+        },
+        "right": {
+         "node": "literal",
+         "value": 1.4,
+         "unit": "m"
+        }
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r6",
+      "title": "rule 6",
+      "document": "made up",
+      "requirement": {
+       "node": "forall",
+       "collection": "doors",
+       "variable": "$thing",
+       "body": {
+        "node": "ge",
+        "left": {
+         "node": "fact",
+         "entity": "$thing",
+         "name": "sill_height"
+        },
+        "right": {
+         "node": "literal",
+         "value": 1.4,
+         "unit": "m"
+        }
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r10",
+      "title": "rule 10",
+      "document": "made up",
+      "applicability": {
+       "node": "le",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "clear_width"
+       },
+       "right": {
+        "node": "literal",
+        "value": 900,
+        "unit": "mm"
+       }
+      },
+      "exemption": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 12,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "any",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "is_fire_rated"
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.1,
+          "unit": "m"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r10",
+      "title": "rule 10",
+      "document": "made up",
+      "exemption": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 12,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "any",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "is_fire_rated"
+        },
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "sill_height"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1.1,
+          "unit": "m"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r11",
+      "title": "rule 11",
+      "document": "made up",
+      "requirement": {
+       "node": "forall",
+       "collection": "doors",
+       "variable": "$thing",
+       "where": {
+        "node": "ge",
+        "left": {
+         "node": "fact",
+         "entity": "$thing",
+         "name": "seats"
+        },
+        "right": {
+         "node": "literal",
+         "value": 2,
+         "unit": "count"
+        }
+       },
+       "body": {
+        "node": "any",
+        "args": [
+         {
+          "node": "any",
+          "args": [
+           {
+            "node": "all",
+            "args": [
+             {
+              "node": "any",
+              "args": [
+               {
+                "node": "ge",
+                "left": {
+                 "node": "fact",
+                 "entity": "$thing",
+                 "name": "slope"
+                },
+                "right": {
+                 "node": "literal",
+                 "value": 0.05
+                }
+               },
+               {
+                "node": "fact",
+                "entity": "$thing",
+                "name": "is_ground_floor"
+               }
+              ]
+             },
+             {
+              "node": "le",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "floor_area"
+              },
+              "right": {
+               "node": "literal",
+               "value": 9,
+               "unit": "m2"
+              }
+             }
+            ]
+           },
+           {
+            "node": "le",
+            "left": {
+             "node": "fact",
+             "entity": "$thing",
+             "name": "travel_distance"
+            },
+            "right": {
+             "node": "literal",
+             "value": 18,
+             "unit": "m"
+            }
+           }
+          ]
+         },
+         {
+          "node": "fact",
+          "entity": "$thing",
+          "name": "is_external"
+         }
+        ]
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r11",
+      "title": "rule 11",
+      "document": "made up",
+      "requirement": {
+       "node": "forall",
+       "collection": "doors",
+       "variable": "$thing",
+       "body": {
+        "node": "any",
+        "args": [
+         {
+          "node": "any",
+          "args": [
+           {
+            "node": "all",
+            "args": [
+             {
+              "node": "any",
+              "args": [
+               {
+                "node": "ge",
+                "left": {
+                 "node": "fact",
+                 "entity": "$thing",
+                 "name": "slope"
+                },
+                "right": {
+                 "node": "literal",
+                 "value": 0.05
+                }
+               },
+               {
+                "node": "fact",
+                "entity": "$thing",
+                "name": "is_ground_floor"
+               }
+              ]
+             },
+             {
+              "node": "le",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "floor_area"
+              },
+              "right": {
+               "node": "literal",
+               "value": 9,
+               "unit": "m2"
+              }
+             }
+            ]
+           },
+           {
+            "node": "le",
+            "left": {
+             "node": "fact",
+             "entity": "$thing",
+             "name": "travel_distance"
+            },
+            "right": {
+             "node": "literal",
+             "value": 18,
+             "unit": "m"
+            }
+           }
+          ]
+         },
+         {
+          "node": "fact",
+          "entity": "$thing",
+          "name": "is_external"
+         }
+        ]
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "one condition removed": {
+   "errors that change an answer": 279,
+   "change nothing": 0,
+   "caught": 0,
+   "share caught": 0.0,
+   "examples missed": [
+    {
+     "intended": {
+      "id": "r4",
+      "title": "rule 4",
+      "document": "made up",
+      "applicability": {
+       "node": "fact",
+       "entity": "building",
+       "name": "opens_outward"
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "ge",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "floor_area"
+         },
+         "right": {
+          "node": "literal",
+          "value": 6,
+          "unit": "m2"
+         }
+        },
+        {
+         "node": "lt",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "clear_width"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1200,
+          "unit": "mm"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r4",
+      "title": "rule 4",
+      "document": "made up",
+      "applicability": {
+       "node": "fact",
+       "entity": "building",
+       "name": "opens_outward"
+      },
+      "requirement": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 6,
+        "unit": "m2"
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r7",
+      "title": "rule 7",
+      "document": "made up",
+      "requirement": {
+       "node": "exists",
+       "collection": "doors",
+       "variable": "$thing",
+       "body": {
+        "node": "any",
+        "args": [
+         {
+          "node": "all",
+          "args": [
+           {
+            "node": "any",
+            "args": [
+             {
+              "node": "lt",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "slope"
+              },
+              "right": {
+               "node": "literal",
+               "value": 0.12
+              }
+             },
+             {
+              "node": "ge",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "seats"
+              },
+              "right": {
+               "node": "literal",
+               "value": 4,
+               "unit": "count"
+              }
+             }
+            ]
+           },
+           {
+            "node": "any",
+            "args": [
+             {
+              "node": "ge",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "sill_height"
+              },
+              "right": {
+               "node": "literal",
+               "value": 1.1,
+               "unit": "m"
+              }
+             },
+             {
+              "node": "gt",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "clear_width"
+              },
+              "right": {
+               "node": "literal",
+               "value": 850,
+               "unit": "mm"
+              }
+             }
+            ]
+           }
+          ]
+         },
+         {
+          "node": "le",
+          "left": {
+           "node": "fact",
+           "entity": "$thing",
+           "name": "travel_distance"
+          },
+          "right": {
+           "node": "literal",
+           "value": 30,
+           "unit": "m"
+          }
+         }
+        ]
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r7",
+      "title": "rule 7",
+      "document": "made up",
+      "requirement": {
+       "node": "exists",
+       "collection": "doors",
+       "variable": "$thing",
+       "body": {
+        "node": "any",
+        "args": [
+         {
+          "node": "any",
+          "args": [
+           {
+            "node": "lt",
+            "left": {
+             "node": "fact",
+             "entity": "$thing",
+             "name": "slope"
+            },
+            "right": {
+             "node": "literal",
+             "value": 0.12
+            }
+           },
+           {
+            "node": "ge",
+            "left": {
+             "node": "fact",
+             "entity": "$thing",
+             "name": "seats"
+            },
+            "right": {
+             "node": "literal",
+             "value": 4,
+             "unit": "count"
+            }
+           }
+          ]
+         },
+         {
+          "node": "le",
+          "left": {
+           "node": "fact",
+           "entity": "$thing",
+           "name": "travel_distance"
+          },
+          "right": {
+           "node": "literal",
+           "value": 30,
+           "unit": "m"
+          }
+         }
+        ]
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r8",
+      "title": "rule 8",
+      "document": "made up",
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "fact",
+         "entity": "building",
+         "name": "has_handrail"
+        },
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "not",
+           "args": [
+            {
+             "node": "lt",
+             "left": {
+              "node": "fact",
+              "entity": "building",
+              "name": "seats"
+             },
+             "right": {
+              "node": "literal",
+              "value": 2,
+              "unit": "count"
+             }
+            }
+           ]
+          },
+          {
+           "node": "fact",
+           "entity": "building",
+           "name": "is_external"
+          }
+         ]
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r8",
+      "title": "rule 8",
+      "document": "made up",
+      "requirement": {
+       "node": "fact",
+       "entity": "building",
+       "name": "has_handrail"
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r11",
+      "title": "rule 11",
+      "document": "made up",
+      "requirement": {
+       "node": "forall",
+       "collection": "doors",
+       "variable": "$thing",
+       "where": {
+        "node": "ge",
+        "left": {
+         "node": "fact",
+         "entity": "$thing",
+         "name": "seats"
+        },
+        "right": {
+         "node": "literal",
+         "value": 2,
+         "unit": "count"
+        }
+       },
+       "body": {
+        "node": "any",
+        "args": [
+         {
+          "node": "any",
+          "args": [
+           {
+            "node": "all",
+            "args": [
+             {
+              "node": "any",
+              "args": [
+               {
+                "node": "ge",
+                "left": {
+                 "node": "fact",
+                 "entity": "$thing",
+                 "name": "slope"
+                },
+                "right": {
+                 "node": "literal",
+                 "value": 0.05
+                }
+               },
+               {
+                "node": "fact",
+                "entity": "$thing",
+                "name": "is_ground_floor"
+               }
+              ]
+             },
+             {
+              "node": "le",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "floor_area"
+              },
+              "right": {
+               "node": "literal",
+               "value": 9,
+               "unit": "m2"
+              }
+             }
+            ]
+           },
+           {
+            "node": "le",
+            "left": {
+             "node": "fact",
+             "entity": "$thing",
+             "name": "travel_distance"
+            },
+            "right": {
+             "node": "literal",
+             "value": 18,
+             "unit": "m"
+            }
+           }
+          ]
+         },
+         {
+          "node": "fact",
+          "entity": "$thing",
+          "name": "is_external"
+         }
+        ]
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r11",
+      "title": "rule 11",
+      "document": "made up",
+      "requirement": {
+       "node": "forall",
+       "collection": "doors",
+       "variable": "$thing",
+       "where": {
+        "node": "ge",
+        "left": {
+         "node": "fact",
+         "entity": "$thing",
+         "name": "seats"
+        },
+        "right": {
+         "node": "literal",
+         "value": 2,
+         "unit": "count"
+        }
+       },
+       "body": {
+        "node": "any",
+        "args": [
+         {
+          "node": "any",
+          "args": [
+           {
+            "node": "any",
+            "args": [
+             {
+              "node": "ge",
+              "left": {
+               "node": "fact",
+               "entity": "$thing",
+               "name": "slope"
+              },
+              "right": {
+               "node": "literal",
+               "value": 0.05
+              }
+             },
+             {
+              "node": "fact",
+              "entity": "$thing",
+              "name": "is_ground_floor"
+             }
+            ]
+           },
+           {
+            "node": "le",
+            "left": {
+             "node": "fact",
+             "entity": "$thing",
+             "name": "travel_distance"
+            },
+            "right": {
+             "node": "literal",
+             "value": 18,
+             "unit": "m"
+            }
+           }
+          ]
+         },
+         {
+          "node": "fact",
+          "entity": "$thing",
+          "name": "is_external"
+         }
+        ]
+       }
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    },
+    {
+     "intended": {
+      "id": "r12",
+      "title": "rule 12",
+      "document": "made up",
+      "applicability": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 7.5,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "any",
+         "args": [
+          {
+           "node": "fact",
+           "entity": "building",
+           "name": "is_external"
+          },
+          {
+           "node": "fact",
+           "entity": "building",
+           "name": "opens_outward"
+          }
+         ]
+        },
+        {
+         "node": "all",
+         "args": [
+          {
+           "node": "gt",
+           "left": {
+            "node": "fact",
+            "entity": "building",
+            "name": "clear_width"
+           },
+           "right": {
+            "node": "literal",
+            "value": 1200,
+            "unit": "mm"
+           }
+          },
+          {
+           "node": "gt",
+           "left": {
+            "node": "fact",
+            "entity": "building",
+            "name": "seats"
+           },
+           "right": {
+            "node": "literal",
+            "value": 50,
+            "unit": "count"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     },
+     "wrong": {
+      "id": "r12",
+      "title": "rule 12",
+      "document": "made up",
+      "applicability": {
+       "node": "ge",
+       "left": {
+        "node": "fact",
+        "entity": "building",
+        "name": "floor_area"
+       },
+       "right": {
+        "node": "literal",
+        "value": 7.5,
+        "unit": "m2"
+       }
+      },
+      "requirement": {
+       "node": "all",
+       "args": [
+        {
+         "node": "any",
+         "args": [
+          {
+           "node": "fact",
+           "entity": "building",
+           "name": "is_external"
+          },
+          {
+           "node": "fact",
+           "entity": "building",
+           "name": "opens_outward"
+          }
+         ]
+        },
+        {
+         "node": "gt",
+         "left": {
+          "node": "fact",
+          "entity": "building",
+          "name": "clear_width"
+         },
+         "right": {
+          "node": "literal",
+          "value": 1200,
+          "unit": "mm"
+         }
+        }
+       ]
+      },
+      "sources": [
+       {
+        "clause": "1",
+        "start": 0,
+        "end": 1,
+        "quote": "x"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "marks": {
+  "A": true,
+  "B": true,
+  "C": false
+ },
+ "seconds": 93
+}

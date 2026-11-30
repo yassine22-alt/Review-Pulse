@@ -414,3 +414,24 @@ blockquote { margin: 6px 0 0; padding: 9px 12px; border-left: 3px solid var(--in
 .assistant summary { cursor: pointer; font-size: 12.5px; color: var(--text-2); }
 .assistant .check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; }
 .assistant .check input { width: auto; margin-top: 3px; }
+.worked > ol { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; }
+.worked > ol > li { border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); }
+.worked > ol > li.agrees { border-color: var(--ok-solid); }
+.worked > ol > li.differs { border-color: var(--bad-solid); box-shadow: 0 0 0 1px var(--bad-solid); }
+.worked fieldset { border: 0; margin: 0; padding: 10px 12px; min-width: 0; }
+.worked legend { float: left; width: 100%; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--muted); padding: 0 0 4px; }
+.worked .given { clear: both; margin-bottom: 6px; }
+.worked dl { margin: 2px 0 0; }
+.worked dl div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding: 2px 0; }
+.worked dt { color: var(--text-2); }
+.worked dd { margin: 0; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.worked .say { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
+.worked .say input { width: auto; min-height: 0; margin: 0; flex: none; box-shadow: none; }
+.worked .say label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; min-height: 28px; white-space: nowrap; }
+.worked .verdict { margin: 4px 0 0; font-weight: 620; }
+.worked li.differs .verdict { color: var(--bad); }
+.worked li.agrees .verdict { color: var(--ok); }
+.looks { background: var(--info-soft); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.looks ul { margin: 4px 0; padding-left: 20px; }
+.worked .settled { color: var(--ok); font-weight: 620; }

@@ -82,7 +82,8 @@ rp serve
 Open http://127.0.0.1:8000. Create a project and upload a plan and the source documents to review.
 By default, no built-in rule pack is applied: the documents the user supplies define the review
 criteria. The Requirements tab reads clauses into checked interpretations; you review and approve
-them before they run. A built-in rule pack can still be selected explicitly when appropriate. The
+them before they run. Before approving, you judge a few worked cases made from the rule, and only then see what the
+rule answers ([M50](progress/M50_worked_cases_plan.md)). A built-in rule pack can still be selected explicitly when appropriate. The
 Results tab shows findings on the plan, and reports download from there (annotated PDF, HTML, CSV,
 JSON).
 

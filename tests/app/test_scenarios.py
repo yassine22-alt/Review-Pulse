@@ -16,6 +16,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
+from judging import judge
 
 from reviewpulse.app.api import create_app  # noqa: E402
 from reviewpulse.synth.make_plan import make_plan  # noqa: E402
@@ -85,6 +86,7 @@ def run_scenario(tmp_path, kind, kw):
         for clause in RULES:
             status[clause] = c.post(f"/api/projects/{pid}/interpret/{clause}").json()["status"]
             if status[clause] == "DRAFTED":
+                judge(c, pid, clause)
                 c.post(f"/api/projects/{pid}/decision", json={"clause": clause, "action": "approve", "reviewer": "t"})
         c.patch(f"/api/projects/{pid}", json={"inventory_reviewed": True})
         wait(c, pid, c.post(f"/api/projects/{pid}/check").json())

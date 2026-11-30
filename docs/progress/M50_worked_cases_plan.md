@@ -64,3 +64,44 @@ quantity in words, so a reader can see it, but a program answering as the intend
 * **If A to C are met:** the app requires the cases before approval.
 * **If A or B is missed:** the cases may be shown as an aid, they do not gate approval, and this page records the miss.
 * **If C is missed:** they gate approval only for rules within the C limits.
+
+## Results (added 30 November, after the run)
+
+`python scripts/worked_cases_eval.py` on the generator as committed before the run; the figures are in
+`benchmarks/worked_cases_m50.json`. While timing the scorer I had seen its figures on the first 25 rules of the corpus. I did
+not change the generator after that. 603 rules, all with cases.
+
+| Planted error | Errors that change an answer | Caught | Mark |
+| --- | --- | --- | --- |
+| 1. comparison turned round | 552 | 552 (100%) | A met |
+| 2. "at least" and "more than" swapped | 552 | 551 (99.8%) | A met |
+| 3. limit changed | 551 | 550 (99.8%) | A met |
+| 4. "and" and "or" swapped | 421 | 421 (100%) | A met |
+| 5. "not" added or removed | 568 | 568 (100%) | A met |
+| 6. "every" and "at least one" swapped | 267 | 267 (100%) | B met |
+| 7. exception removed | 66 | **0** | no mark, expected |
+| 8. "applies when" removed | 137 | **0** | no mark, expected |
+| 9. one condition removed | 279 | **0** | no mark, expected |
+
+| Mark C: cases to answer | Needed | Got | |
+| --- | --- | --- | --- |
+| median | at most 6 | 6 | |
+| 95 in 100 rules at most | 10 | **12** (most: 19) | **C missed** |
+
+**As the plan says for a missed C:** the cases must be judged before approval only for rules with **at most 10 cases**. For
+longer ones they are shown as an aid, and the screen says approval does not wait for them.
+
+**What this shows, and what it does not.** The reviewer here answers exactly as the intended rule would, so these are the
+most the cases can catch. When a rule still holds the right conditions but compares or joins them wrongly, some case almost
+always shows it. When a condition is **missing**, no case can: nothing in the wrong rule is left to make one from. That is why
+the screen lists everything the check looks at. It says nothing about how well people answer, how long it takes them, or
+whether they notice a rule that measures the wrong quantity (the main kind of bad rule in [M44](M44_checks_around_the_model_plan.md)).
+The corpus is made at random, not from real requirement documents. No person has used the screen yet.
+
+## In the app
+
+The requirements view shows "You decide first" under the drafted rule, after its second reading. The check's answers are
+not sent to the browser before the reviewer's own. Every attempt is kept with its author, and the approval records the final
+answers, the first ones, and how many were changed after the check's answers were shown. Rules about routes and connections get
+no cases, and the screen says why.
+

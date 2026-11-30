@@ -15,6 +15,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
+from judging import judge
 
 from reviewpulse.app.api import create_app  # noqa: E402
 from reviewpulse.synth.make_plan import make_plan  # noqa: E402
@@ -116,6 +117,9 @@ def test_a_clause_becomes_an_approved_rule_then_a_finding_on_the_plan_then_a_rep
     r = c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": " "})
     assert r.status_code == 409 and "reviewer" in r.json()["detail"]
     r = c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "Khaoula"})
+    assert r.status_code == 409 and "worked cases" in r.json()["detail"]
+    judge(c, pid, "Art. 6.1", "Khaoula")
+    r = c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "Khaoula"})
     assert r.status_code == 200 and r.json()["decision"]["state"] == "approved"
     assert c.get(f"/api/projects/{pid}").json()["rules"]["interpreted_approved"] == 1
 
@@ -150,6 +154,7 @@ def test_a_pass_needs_a_person_to_confirm_the_inventory(env, tmp_path_factory):
     clean = make_plan(tmp_path_factory.mktemp("clean"), seed=5, errors=(), png=False)
     pid = project_with_plan_and_document(c, clean)
     c.post(f"/api/projects/{pid}/interpret/Art. 6.1")
+    judge(c, pid, "Art. 6.1")
     c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K"})
 
     wait(c, pid, c.post(f"/api/projects/{pid}/check").json())
@@ -177,6 +182,7 @@ def test_the_second_readers_notes_must_be_acknowledged_and_stay_on_record(env, p
 
     blocked = c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K"})
     assert blocked.status_code == 409 and "review" in blocked.json()["detail"]
+    judge(c, pid, "Art. 6.1")
     ok = c.post(f"/api/projects/{pid}/decision",
                 json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K", "acknowledge": True})
     assert ok.status_code == 200
@@ -189,6 +195,7 @@ def test_rejecting_and_resetting_a_rule_removes_it_from_the_check(env, plan):
     c, _ = env
     pid = project_with_plan_and_document(c, plan)
     c.post(f"/api/projects/{pid}/interpret/Art. 6.1")
+    judge(c, pid, "Art. 6.1")
     c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K"})
     assert c.get(f"/api/projects/{pid}").json()["rules"]["interpreted_approved"] == 1
     c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "reject", "reviewer": "K", "note": "scope"})
@@ -209,3 +216,47 @@ def test_clauses_read_at_the_same_time_are_all_kept(env, plan):
         codes = list(pool.map(lambda x: c.post(f"/api/projects/{pid}/interpret/{x}").status_code, ids))
     assert codes == [200] * len(ids)
     assert set(c.get(f"/api/projects/{pid}/interpreted").json()) == set(ids)
+
+
+def test_a_disagreement_on_a_worked_case_blocks_approval_and_a_changed_answer_is_recorded(env, plan):
+    c, _ = env
+    pid = project_with_plan_and_document(c, plan)
+    c.post(f"/api/projects/{pid}/interpret/Art. 6.1")
+    shown = c.get(f"/api/projects/{pid}/cases", params={"clause": "Art. 6.1"}).json()
+    assert shown["available"] and shown["looks_at"]
+    assert "results" not in shown and all(set(case) == {"id", "groups"} for case in shown["cases"])   # no answers sent
+
+    send = lambda answers: c.post(f"/api/projects/{pid}/cases",  # noqa: E731
+                                  json={"clause": "Art. 6.1", "answers": answers, "reviewer": "K"})
+    approve = lambda: c.post(f"/api/projects/{pid}/decision",  # noqa: E731
+                             json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K"})
+    assert send({shown["cases"][0]["id"]: "nothing"}).status_code == 409             # every case needs an answer
+
+    all_fine = send({case["id"]: "nothing" for case in shown["cases"]}).json()
+    wrong = [r for r in all_fine["results"] if r["agrees"] is False]
+    assert wrong                                                                     # some door here needs a correction
+    blocked = approve()
+    assert blocked.status_code == 409 and "disagrees" in blocked.json()["detail"]
+
+    send({r["id"]: "unsure" for r in all_fine["results"]})
+    assert "could not judge" in approve().json()["detail"]
+
+    send({r["id"]: r["check"] for r in all_fine["results"]})
+    kept = approve().json()["decision"]["worked_cases"]
+    assert kept["attempts"] == 3 and kept["changed_after_seeing"] == len(wrong)
+    assert kept["first_answers"] != kept["answers"]
+
+
+def test_a_check_with_more_cases_than_the_limit_does_not_wait_for_them(env, plan, monkeypatch):
+    """M50 missed its mark on how many cases rules need, so only rules within it must have theirs judged."""
+    from reviewpulse.app import interpret
+
+    c, _ = env
+    pid = project_with_plan_and_document(c, plan)
+    c.post(f"/api/projects/{pid}/interpret/Art. 6.1")
+    monkeypatch.setattr(interpret, "CASES_GATE_AT_MOST", 0)
+    assert c.get(f"/api/projects/{pid}/cases", params={"clause": "Art. 6.1"}).json()["required"] is False
+
+    got = c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K"})
+
+    assert got.status_code == 200 and got.json()["decision"]["worked_cases"]["required"] is False

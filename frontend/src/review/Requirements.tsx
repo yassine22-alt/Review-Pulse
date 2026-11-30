@@ -3,6 +3,7 @@ import { api, type Project } from "../api";
 import { CHOICES, Decision, type Choice } from "./Decision";
 import { Notes } from "./Notes";
 import { Parts, type Marks } from "./Parts";
+import { WorkedCases, type Judged } from "./WorkedCases";
 import { plainClause, plainNeed, plainOutcome } from "./plain";
 import type { Clause, Determination, NoteRef, PartSearch, Reading, SheetView } from "./types";
 
@@ -126,6 +127,7 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
   const ref = useCardScroll(open);
   const [working, setWorking] = useState("");
   const [read, setRead] = useState(false);
+  const [judged, setJudged] = useState<Judged>("no");
   const [picked, setPicked] = useState<NoteRef | null>(null);
   const [found, setFound] = useState<PartSearch | null>(null);
   const [searching, setSearching] = useState(false);
@@ -223,6 +225,9 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
                   {notes.length ? <ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : <p>Nothing to add.</p>}
                 </div>
               )}
+              {reading.review && !reading.decision && (
+                <WorkedCases url={url} clause={clause.id} canDecide={canDecide} judged={setJudged} />
+              )}
               {canDecide && !reading.decision && (
                 !reading.review ? (
                   <div className="decide">
@@ -237,7 +242,7 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
                         <span>I read these notes.</span></label>
                     )}
                     <div className="decide">
-                      <button className="primary" disabled={!!working || (notes.length > 0 && !read)}
+                      <button className="primary" disabled={!!working || judged !== "yes" || (notes.length > 0 && !read)}
                         onClick={() => onCheck("approve")}>{working || "Approve this check"}</button>
                       <button disabled={!!working} onClick={() => onCheck("reject")}>This check is wrong</button>
                     </div>

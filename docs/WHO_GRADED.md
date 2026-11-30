@@ -26,7 +26,8 @@ Several pages said "one person", "my labels" or "I judged". That was wrong. I co
 
 ## What is not affected
 
-Scores on generated and planted plans (the truth is built into the file), scores on public datasets such as FloorPlanCAD (the
+The planted error test of the worked cases ([M50](progress/M50_worked_cases_plan.md)), whose answers are computed from the
+intended rule. Scores on generated and planted plans (the truth is built into the file), scores on public datasets such as FloorPlanCAD (the
 truth comes from the dataset's authors), the label free audits and the automated tests.
 
 ## What would fix it

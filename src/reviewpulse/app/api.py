@@ -65,6 +65,11 @@ class ClauseRef(BaseModel):
     clause: str
 
 
+class CaseAnswers(ClauseRef):
+    reviewer: str = ""
+    answers: dict[str, str]           # case id -> correct_it | nothing | unsure
+
+
 class Decision(ClauseRef):
     action: str                       # approve | reject | reset
     reviewer: str = ""
@@ -424,6 +429,29 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
             return interpretation.review_clause(store, pid, body.clause, llm)
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
+
+    @app.get("/api/projects/{pid}/cases")
+    def get_cases(pid: str, clause: str):
+        """The worked cases of a drafted check, without the check's answers."""
+        project(pid)
+        try:
+            return interpretation.worked_cases(store, pid, clause)
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from None
+
+    @app.post("/api/projects/{pid}/cases")
+    def post_cases(pid: str, body: CaseAnswers, request: Request):
+        """Keep a reviewer's answers, then say where the check agrees with them."""
+        project(pid)
+        body.reviewer = who(request, body.reviewer)
+        try:
+            out = interpretation.answer_cases(store, pid, body.clause, body.answers, body.reviewer)
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from None
+        wrong = sum(r["agrees"] is False for r in out["results"])
+        workflow.log(store, pid, body.reviewer, f"worked cases for clause {body.clause}: {wrong} disagreement(s)",
+                     {"clause": body.clause, "disagreements": wrong, "attempt": out["attempts"]})
+        return out
 
     @app.post("/api/projects/{pid}/decision")
     def decide_one(pid: str, body: Decision, request: Request):
