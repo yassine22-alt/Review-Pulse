@@ -76,8 +76,13 @@ def document(store: Store, pid: str) -> dict:
     full, clauses = split_cached(path, store.dir(pid) / "cache")
     return {"name": path.name, "text": full,
             "clauses": [{"id": c.id, "heading": c.heading, "text": c.text, "kind": c.kind, "start": c.start, "end": c.end,
-                         "scope": c.scope}
-                        for c in clauses if c.kind not in SKIP_KINDS and len(c.text.strip()) > 15 and not _is_title(c)]}
+                         "scope": c.scope, "lead": c.lead}
+                        for c in clauses if c.kind not in SKIP_KINDS and not c.introduces and _says_enough(c) and not _is_title(c)]}
+
+
+def _says_enough(c) -> bool:
+    """A short line says too little to be a requirement, unless what introduces it comes with it ("- une hauteur de 2 m")."""
+    return len(c.text.strip()) > (6 if c.lead else 15)
 
 
 def _is_title(c) -> bool:

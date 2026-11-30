@@ -57,3 +57,10 @@ mark to be argued with.
 Two held out French documents from Moroccan public bodies; no English one (the English documents I have were all split during
 earlier work). The judge is an AI assistant, checked by no person, and wrote the change: judging mixed and unlabelled reduces
 but does not remove that. Usable is not the same as correct.
+
+## A correction to a citation (30 November)
+
+Above I wrote "Fuchs and others" for the paper on turning building regulations into rules (ScienceDirect
+S1474034624003835). I had only read an excerpt, which did not show its authors. The paper is cited by its address; the
+author names are not confirmed.
+

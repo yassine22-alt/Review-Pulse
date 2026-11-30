@@ -127,3 +127,6 @@ data/real_plans/
 
 # cached answers of hosted models (private to the machine)
 data/llm_cache.sqlite*
+
+# a copy of an older splitter made only while scripts/m52_split.py runs
+src/reviewpulse/rules/_m52_before.py

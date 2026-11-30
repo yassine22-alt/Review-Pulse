@@ -32,6 +32,8 @@ a reviewer can open in a browser (see [docs/RUNBOOK.md](docs/RUNBOOK.md)).
 
 | If you want to | Read |
 | --- | --- |
+| **understand the research and reasoning behind each design choice** | **[docs/RESEARCH_AND_DESIGN.md](docs/RESEARCH_AND_DESIGN.md)** |
+| read the definitions, the properties, the algorithms and how the results are measured | [docs/METHOD.md](docs/METHOD.md) |
 | install it and see it work | [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) |
 | know what it covers and what it does not | [docs/SCOPE.md](docs/SCOPE.md) |
 | run the commands yourself | [docs/RUNBOOK.md](docs/RUNBOOK.md) |

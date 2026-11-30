@@ -47,7 +47,7 @@ export function Requirements({ project, clauses, readings, decisions, busy, star
   const checks = clauses.filter((c) => group(c) === "approved").length;
   const unread = clauses.filter((c) => !readings[c.id] && !decisions[c.id]).length;
   const wanted = search.trim().toLowerCase();
-  const shown = clauses.filter((c) => !wanted || `${c.id} ${c.text}`.toLowerCase().includes(wanted));
+  const shown = clauses.filter((c) => !wanted || `${c.id} ${c.lead ?? ""} ${c.text}`.toLowerCase().includes(wanted));
 
   const nextAfter = (from: string) => {
     const at = clauses.findIndex((c) => c.id === from);
@@ -173,13 +173,14 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
     <li ref={ref} className={`item clause ${group} ${mine ? mine.state : ""} ${open ? "open" : ""}`}>
       <button className="head" aria-expanded={open} onClick={toggle}>
         <span className="cid">{clause.id}</span>
-        <span className="sum"><span className="quote-short">{plainClause(clause.text)}</span></span>
+        <span className="sum">{clause.lead && <span className="lead-short">{plainClause(clause.lead)}</span>}
+          <span className="quote-short">{plainClause(clause.text)}</span></span>
         {earlier && <span className="decided deferred">{t("Confirm again")}</span>}
         {mine && <span className={`decided ${mine.state}`}>{t(CHOICES.find((c) => c.key === mine.state)?.done ?? mine.state)}</span>}
       </button>
       {open && (
         <div className="body">
-          <blockquote>{plainClause(clause.text)}</blockquote>
+          <blockquote>{clause.lead && <span className="lead">{plainClause(clause.lead)}</span>}{plainClause(clause.text)}</blockquote>
 
           {earlier && (
             <p className="notice-line">{t("{name} recorded \"{what}\"", { name: earlier.by, what: t(CHOICES.find((c) => c.key === earlier.state)?.done ?? earlier.state) })}
