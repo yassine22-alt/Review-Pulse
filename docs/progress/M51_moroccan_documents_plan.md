@@ -57,3 +57,14 @@ about real Moroccan drawings, which I do not have.
 All readings are by an AI assistant, checked by no person ([who graded](../WHO_GRADED.md)). Four documents, one drafting
 sample from one document. French only: the Arabic official texts are not tried and nothing is claimed about Arabic. No
 Moroccan reviewer or architect has seen the product.
+
+## Changes made before the first run (30 November)
+
+Two addresses did not work (one "not found", one domain that does not resolve). The splitter had not run on any document.
+
+* **ACC** is taken from the link the Ministry's own accessibility page gives
+  (`matnuhpv.gov.ma/wp-content/uploads/2020/04/Guide-.pdf`, linked from `mhpv.gov.ma/fr/batiments-%C2%A7-accessibilite/`). It
+  is meant to be the same guide; I check its title page when reading the sample.
+* **RGC** is taken from the Ministry of Justice's legal portal (`adala.justice.gov.ma`), which publishes the same decree,
+  2-18-577.
+* RTCM and RPS came from the addresses above.
