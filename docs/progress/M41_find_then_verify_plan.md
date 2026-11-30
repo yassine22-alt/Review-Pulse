@@ -82,7 +82,7 @@ for which the key knows only uncertain places are in neither test.
 
 **What the plan says follows:** the app may show these places as "picture search: look here", with the box, labelled as a
 suggestion that can be wrong, never as evidence that a requirement is met, and never in a verdict or the correction list unless
-a reviewer adds it. It runs as a separate GPU job whose results the app imports. **Not built yet.**
+a reviewer adds it. It runs as a separate GPU job whose results the app imports. Built the same day: [M49](M49_look_here_in_the_app.md).
 
 **Limits.** Two residential sets in English. About one shown place in five is wrong. 2 of 23 absent objects still got a place.
 The counts are small. The key was made by an AI assistant and checked by nobody. No reviewer has tried the suggestions.

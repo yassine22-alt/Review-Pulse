@@ -7,7 +7,7 @@
 the pictures. ``find`` scores every tile of a query's set with the visual search model and writes scores.json. ``verify`` asks
 the vision model about the first 10 tiles of each query, and about every listed ask (``legend``: the picture of a legend symbol
 shown before the tile, or null), and writes one line per answer to answers.jsonl with the model's probability of "yes"; a
-stopped run goes on where it was. No answer key is read here.
+stopped run goes on where it was. The checking model's name is written to verify_model.json. No answer key is read here.
 """
 
 from __future__ import annotations
@@ -122,6 +122,7 @@ def verify(pack: Path, out: Path, base_url: str) -> None:
     scores = json.loads((out / "scores.json").read_text(encoding="utf-8"))["scores"]
     asks = [{"id": q["id"], "tile": tile, "what": q["what"], "legend": None} for q in work["queries"]
             for tile in order(scores[q["id"]])[:TOP]] + work.get("asks", [])
+    (out / "verify_model.json").write_text(json.dumps({"model": VERIFY_MODEL}), encoding="utf-8")
     kept = out / "answers.jsonl"
     done = set()
     if kept.exists():

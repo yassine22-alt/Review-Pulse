@@ -191,6 +191,24 @@ tr.off td { color: #98a2b3; }
 .mark.ask { --c: var(--ask-solid); }
 .mark.ok { --c: var(--ok-solid); }
 .mark.note { --c: #2563eb; }
+.mark.hint { --c: #6d28d9; }
+.mark.hint polygon { fill-opacity: 0.04; stroke-dasharray: 8 5; stroke-width: 2; }
+.mark.hint.on polygon { fill-opacity: 0.07; stroke-width: 3; }
+.canvas .readout.hint { background: #4c1d95; color: #fff; }
+.filmstrip b.hint { background: #6d28d9; }
+.suggestion-note { border: 1.5px dashed #6d28d9; background: #f5f1fe; color: #3b1d77; border-radius: 8px; padding: 10px 12px; }
+.things { display: flex; flex-wrap: wrap; gap: 6px; }
+.things button { min-height: 30px; padding: 3px 10px; font-size: 12.5px; border-radius: 99px; box-shadow: none; }
+.things button .count { font-size: 11px; color: var(--muted); }
+.things button.none { color: var(--muted); border-style: dashed; }
+.things button[aria-pressed="true"] { background: #4c1d95; border-color: #4c1d95; color: #fff; }
+.things button[aria-pressed="true"] .count { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.found { scroll-margin-bottom: 12px; }
+.places { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 6px; }
+.places button { width: 100%; justify-content: flex-start; gap: 12px; text-align: left; }
+.places button small { color: var(--muted); font-weight: 450; }
+.places button[aria-current="true"] { border-color: #6d28d9; box-shadow: 0 0 0 1px #6d28d9; }
+.empty-places { border: 1px dashed var(--line-2); border-radius: 8px; padding: 12px; margin-top: 12px; }
 .runbar progress { margin: 4px 0 2px; }
 .auto summary, .why-not summary { cursor: pointer; font-size: 12.5px; color: var(--text-2); }
 .auto .row { margin-top: 10px; }

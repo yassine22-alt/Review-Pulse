@@ -45,9 +45,9 @@ export function readSummary(sheet: SheetView): string {
 }
 
 /** One sheet with pan, zoom and the evidence of the correction items drawn on it. `focus` changes make the view fly there. */
-export function SheetCanvas({ project, sheet, marks, selected, focus, onSelect, layer, setLayer }: {
+export function SheetCanvas({ project, sheet, marks, selected, focus, onSelect, layer, setLayer, marksLabel, caption }: {
   project: string; sheet: SheetView; marks: Mark[]; selected: string | null; focus: number; onSelect: (key: string) => void;
-  layer: Layer; setLayer: (l: Layer) => void;
+  layer: Layer; setLayer: (l: Layer) => void; marksLabel?: string; caption?: string;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 600 });
@@ -168,10 +168,12 @@ export function SheetCanvas({ project, sheet, marks, selected, focus, onSelect, 
       </svg>
       <div className="layers" role="group" aria-label="What to show on the sheet">
         {LAYERS.map(([key, label]) => (
-          <button key={key} aria-pressed={layer === key} onClick={() => setLayer(key)}>{label}</button>
+          <button key={key} aria-pressed={layer === key} onClick={() => setLayer(key)}>
+            {key === "corrections" ? marksLabel ?? label : label}</button>
         ))}
       </div>
       {layer === "read" && <p className="readout" role="status">{readSummary(sheet)}</p>}
+      {layer === "corrections" && caption && <p className="readout hint" role="status">{caption}</p>}
       <div className="zoomer">
         <button onClick={() => zoom(0.75)} aria-label="Zoom in">+</button>
         <button onClick={() => zoom(1.33)} aria-label="Zoom out">−</button>

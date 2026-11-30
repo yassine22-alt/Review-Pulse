@@ -20,5 +20,6 @@ its symbols look like. Nothing found by a model ever decides pass or fail.
 
 **What holds the results back.** All hand made keys and readings are by an AI assistant and checked by no person
 ([who graded](../WHO_GRADED.md)). The samples are small (17 to 31 cases on two residential sets; 10 decidable requirement lines
-on four checklists used while the checks were built). No plan reviewer has used any of it. Picture search and the legend test
-are not in the app.
+on four checklists used while the checks were built). No plan reviewer has used any of it. The legend test is not in the app.
+Find then verify is in the app as labelled suggestions only, computed outside it; M41 scored areas, not boxes
+([M49](M49_look_here_in_the_app.md)).

@@ -88,6 +88,17 @@ JSON).
 
 To see the whole flow without clicking: `python scripts/demo.py`.
 
+**Picture search suggestions ("Look here").** Optional, and computed outside the app on a GPU machine:
+`scripts/find_verify_pack.py` cuts the drawing set into pictures, `scripts/find_verify_cluster.py` runs there, and
+
+```
+rp look-here <project id> --pack <pack folder> --results <job folder> --set <set name>
+```
+
+imports the places (the project id is in the submission's web address). The review desk then shows a **Look here** view.
+The places can be wrong, are never evidence, and enter no check ([M49](progress/M49_look_here_in_the_app.md)). The import
+is refused if the places were not made from the submission's own drawing.
+
 ## 3. Use the command line
 
 ```

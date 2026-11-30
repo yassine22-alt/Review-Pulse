@@ -6,14 +6,15 @@ import type { Answer } from "./Assistant";
 import { Findings, toneOf, type ItemActions } from "./Findings";
 import { Requirements, undecided } from "./Requirements";
 import { SheetCanvas, type Layer, type Mark } from "./SheetCanvas";
+import { LookHerePanel, thing } from "./LookHere";
 import { Resubmission } from "./Resubmission";
 import { SignOffDrawer } from "./SignOff";
-import { noteShape, shapesOf, type BackCheck, type Clause, type CorrectionList, type Determination, type NoteRef, type Reading, type View } from "./types";
+import { noteShape, shapesOf, suggestedShape, type LookHere, type BackCheck, type Clause, type CorrectionList, type Determination, type NoteRef, type Reading, type View } from "./types";
 
 interface Data {
   project: Project; view: View | null; list: CorrectionList;
   clauses: Clause[]; readings: Record<string, Reading>; decisions: Record<string, Determination>; jobs: Job[];
-  rounds: BackCheck | null;
+  rounds: BackCheck | null; look: LookHere | null;
 }
 
 /** Said wherever the reviewer is, not only in the "What was read" view: without the trained model, much is missed. */
@@ -31,7 +32,8 @@ export function ReviewDesk({ user }: { user: User }) {
   const { id = "" } = useParams();
   const [data, setData] = useState<Data | null>(null);
   const [problem, setProblem] = useState("");
-  const [tab, setTab] = useState<"corrections" | "requirements" | "resubmission" | null>(null);
+  const [tab, setTab] = useState<"corrections" | "requirements" | "resubmission" | "lookhere" | null>(null);
+  const [looking, setLooking] = useState<{ what: string; place: number } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [opened, setOpened] = useState<Set<string>>(new Set());
   const [sheet, setSheet] = useState(0);
@@ -51,7 +53,7 @@ export function ReviewDesk({ user }: { user: User }) {
       // the jobs are asked for first, on their own: asked beside the rest, a job that ended between two answers left the list
       // new and the drawing old, with no job running to make the desk ask again (a correction with no pin on the sheet)
       const jobs = await api<Job[]>(`${url}/jobs`);
-      const [project, view, list, doc, readings, decisions, rounds] = await Promise.all([
+      const [project, view, list, doc, readings, decisions, rounds, look] = await Promise.all([
         api<Project>(url),
         api<View>(`${url}/view`).catch(() => null),
         api<CorrectionList>(`${url}/correction-list`),
@@ -59,8 +61,9 @@ export function ReviewDesk({ user }: { user: User }) {
         api<Record<string, Reading>>(`${url}/interpreted`),
         api<Record<string, Determination>>(`${url}/clause-states`),
         api<BackCheck>(`${url}/back-check`).catch(() => null),
+        api<LookHere>(`${url}/look-here`).catch(() => null),
       ]);
-      setData({ project, view, list, clauses: doc.clauses, readings, decisions, jobs, rounds });
+      setData({ project, view, list, clauses: doc.clauses, readings, decisions, jobs, rounds, look });
       // a resubmission starts with what was asked last time
       setTab((t) => t ?? (rounds?.available ? "resubmission" : list.items.length ? "corrections" : "requirements"));
     } catch (e) { setProblem((e as Error).message); }
@@ -152,6 +155,20 @@ export function ReviewDesk({ user }: { user: User }) {
   const done = total - undecided(data.clauses, data.readings, data.decisions).length;
   const waiting = list.items.filter((i) => i.review.action === "pending").length;
   if (note && note.sheet === current?.index) marks.push(note.mark);
+  // the picture search view shows its suggestions alone: they are never drawn among the corrections
+  const suggested = (tab === "lookhere" && data.look?.objects?.find((o) => o.what === looking?.what)?.places) || [];
+  const hints: Mark[] = suggested.flatMap((p, i) => (current && p.sheet === current.index
+    ? [{ key: `hint:${i}`, label: "", tone: "hint", shapes: [suggestedShape(current, p.box)] }] : []));
+
+  function pickPlace(what: string, place: number) {
+    setSelected(null);
+    setNote(null);
+    setLayer("corrections");
+    setLooking({ what, place });
+    const found = data?.look?.objects?.find((o) => o.what === what)?.places[place];
+    if (found) setSheet(found.sheet);
+    setFocus((f) => f + 1);
+  }
 
   function showNote(ref: NoteRef) {
     const target = view?.sheets.find((s) => s.id === ref.sheet);
@@ -183,18 +200,23 @@ export function ReviewDesk({ user }: { user: User }) {
       </header>
       <div className="stagearea">
         {current ? (
-          <SheetCanvas key={current.index} project={project.id} sheet={current} marks={marks}
-            selected={selected ?? (note && note.sheet === current.index ? "note" : null)}
-            focus={focus} onSelect={select} layer={layer} setLayer={setLayer} />
+          <SheetCanvas key={current.index} project={project.id} sheet={current} marks={tab === "lookhere" ? hints : marks}
+            selected={tab === "lookhere" ? (looking && suggested[looking.place]?.sheet === current.index ? `hint:${looking.place}` : null)
+              : selected ?? (note && note.sheet === current.index ? "note" : null)}
+            focus={focus} onSelect={tab === "lookhere" ? () => {} : select} layer={layer} setLayer={setLayer}
+            marksLabel={tab === "lookhere" ? "Suggestions" : undefined}
+            caption={tab === "lookhere" && looking && hints.length
+              ? `Picture search suggestion for ${thing(looking.what)}. It can be wrong.` : undefined} />
         ) : <div className="canvas none"><p>The drawings have not been read yet.</p></div>}
         {view && view.sheets.length > 1 && (
           <nav className="filmstrip" aria-label="Sheets">
             {view.sheets.map((s) => {
-              const n = list.items.filter((i) => !i.dropped && places.get(i.key)?.some((p) => p.sheet === s.index)).length;
+              const n = tab === "lookhere" ? suggested.filter((p) => p.sheet === s.index).length
+                : list.items.filter((i) => !i.dropped && places.get(i.key)?.some((p) => p.sheet === s.index)).length;
               return (
                 <button key={s.index} aria-current={s.index === current?.index} onClick={() => setSheet(s.index)}>
                   <img src={`/api/projects/${project.id}/sheets/${s.index}/backdrop.png`} alt="" loading="lazy" />
-                  <span>Sheet {s.index + 1}</span>{n > 0 && <b>{n}</b>}
+                  <span>Sheet {s.index + 1}</span>{n > 0 && <b className={tab === "lookhere" ? "hint" : undefined}>{n}</b>}
                 </button>
               );
             })}
@@ -216,11 +238,16 @@ export function ReviewDesk({ user }: { user: User }) {
             <button role="tab" aria-selected={tab === "resubmission"} onClick={() => setTab("resubmission")}>
               Resubmission <span className="count">{data.rounds.comments}</span></button>
           )}
+          {data.look?.available && (
+            <button role="tab" aria-selected={tab === "lookhere"} onClick={() => setTab("lookhere")}>Look here</button>
+          )}
         </div>
         <div className="scroll">
           <Problem text={problem} />
           <ReadWarning sheets={view?.sheets ?? []} />
-          {tab === "resubmission" && data.rounds?.available ? (
+          {tab === "lookhere" && data.look?.available ? (
+            <LookHerePanel data={data.look} object={looking?.what ?? null} place={looking?.place ?? 0} pick={pickPlace} />
+          ) : tab === "resubmission" && data.rounds?.available ? (
             <Resubmission data={data.rounds} sheets={view?.sheets ?? []} onShow={showNote} canDecide={canDecide}
               busy={running.length > 0} compare={() => startJob("back-check")} />
           ) : tab === "corrections" ? (

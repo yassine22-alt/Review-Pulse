@@ -18,7 +18,7 @@ from pydantic import BaseModel
 
 from ..interpreter.api import interpreter_router
 from . import interpret as interpretation
-from . import service, workflow
+from . import lookhere, service, workflow
 from .jobs import JobRunner
 from .prepare import Preparer
 from .store import PLAN_TYPES, REQ_TYPES, Store, one_line, read_whole
@@ -389,6 +389,13 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
         if found is None:
             raise HTTPException(409, why)
         return jobs.submit(pid, "backcheck", lambda job: service.run_back_check(store, pid, job))
+
+    @app.get("/api/projects/{pid}/look-here")
+    def get_look_here(pid: str):
+        """Places where a thing may be drawn, imported from the picture search job (app/lookhere.py). Suggestions only: no
+        check, verdict or correction reads them."""
+        project(pid)
+        return lookhere.load(store, pid)
 
     @app.get("/api/projects/{pid}/prepared")
     def get_prepared(pid: str):

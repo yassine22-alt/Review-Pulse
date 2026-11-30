@@ -49,6 +49,12 @@ export interface BackCheck {
   changes_nobody_asked_for?: number; clouds_present?: boolean; changes_outside_clouds?: number;
   sheets_added?: unknown[]; sheets_removed?: unknown[];
 }
+export interface Suggested { what: string; places: { sheet: number; box: number[]; box_is_tile: boolean }[] }
+export interface LookHere {
+  available: boolean; imported?: string; search_model?: string; check_model?: string; looked_at?: number; shown_at_most?: number;
+  measured?: { sets: number; found: string; right: number; silent: string; on_this_set: boolean };
+  objects?: Suggested[];
+}
 export interface NoteRef { sheet: string; text: string; box?: number[] | null }
 export interface Found extends NoteRef { kind?: string; times?: number }
 export interface PartSearch {
@@ -102,6 +108,14 @@ export function noteShape(sheet: SheetView, box: number[]): FindingShape | null 
   const ys = corners.map((p) => p[1]);
   const air = 6;
   const [x0, y0, x1, y1] = [Math.min(...xs) - air, Math.min(...ys) - air, Math.max(...xs) + air, Math.max(...ys) + air];
+  return { n: -1, id: null, anchor: null, polygons: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], polylines: [], points: [],
+    subjects: [], deciding: [] };
+}
+
+/** A suggested place, from fractions of the page to the pixels of the sheet's picture (the picture of a PDF sheet is its
+ *  whole page). */
+export function suggestedShape(sheet: SheetView, box: number[]): FindingShape {
+  const [x0, y0, x1, y1] = [box[0] * sheet.width, box[1] * sheet.height, box[2] * sheet.width, box[3] * sheet.height];
   return { n: -1, id: null, anchor: null, polygons: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]], polylines: [], points: [],
     subjects: [], deciding: [] };
 }

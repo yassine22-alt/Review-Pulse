@@ -342,6 +342,27 @@ def create_admin(organisation: str = typer.Option(..., prompt="Organisation name
     console.print(f"Administrator {user.email} created. Start the app with: rp serve --data {data}")
 
 
+@app.command("look-here")
+def look_here(project: str, pack: Path = typer.Option(..., help="the folder scripts/find_verify_pack.py wrote"),
+              results: Path = typer.Option(..., help="the job's folder, with scores.json and answers.jsonl"),
+              set_name: str = typer.Option(..., "--set", help="the set's name in the pack"),
+              data: Path = typer.Option(Path("data/app"), help="projects folder"),
+              by: str = typer.Option("the person at this machine", help="who imports, for the activity record")):
+    """Import picture search suggestions into a submission (docs/progress/M41). Every area is first drawn again from the
+    submission's drawing and compared: places made on another file are refused. Takes a few minutes on a large set."""
+    from .app import lookhere
+    from .app.store import Store
+
+    try:
+        got = lookhere.attach(Store(data), project, pack, results, set_name, by)
+    except KeyError:
+        _fail(f"no project {project} under {data}", 1)
+    except ValueError as e:
+        _fail(str(e), 1)
+    console.print(f"{got['places']} suggested places for {got['objects_with_places']} of {got['objects']} things. "
+                  "They are suggestions that can be wrong: nothing of them enters a check or the correction list.")
+
+
 @app.command()
 def doctor():
     """Check this installation: packages, a generated plan with planted errors, and the web app."""
