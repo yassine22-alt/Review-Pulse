@@ -533,6 +533,7 @@ def assigned_to(store: Store, org: str, name: str) -> list[dict]:
 
 ROUND_COMMENTS = "comments.json"          # beside a version: the comments that were sent on it
 BACK_CHECK = "back_check.json"            # beside a version: how it answers the comments of the version before
+ROUND_CHECKS = "checks.json"              # beside a version: which check wrote each comment, and how the checks answered
 
 
 def keep_round_comments(store: Store, pid: str) -> bool:
@@ -548,7 +549,18 @@ def keep_round_comments(store: Store, pid: str) -> bool:
         publish(store.version_dir(pid, p.plan_version) / ROUND_COMMENTS, path.read_bytes())
     finally:
         shutil.rmtree(path.parent, ignore_errors=True)
+    # which check wrote each comment, and how the checks answered then: the next round asks the same checks again
+    from ..backcheck.recheck import basis
+    from ..connectors.model import stable_id
+
+    kept = basis(_findings_of(store, pid), correction_list(store, pid)["items"], lambda key: stable_id("correction", key))
+    publish(store.version_dir(pid, p.plan_version) / ROUND_CHECKS, json.dumps(kept).encode("utf-8"))
     return True
+
+
+def _findings_of(store: Store, pid: str) -> list[dict]:
+    path = store.run_dir(pid) / "findings.json"
+    return [f.model_dump(mode="json") for f in load_findings(path)] if path.exists() else []
 
 
 def rounds(store: Store, pid: str) -> tuple[dict | None, str]:
@@ -584,6 +596,17 @@ def run_back_check(store: Store, pid: str, job: Job) -> dict:
     job.progress(0.1, "comparing the two versions of the drawings")
     comments = [from_dict(c, n) for n, c in enumerate(found["comments"])]
     result = back_check(store.version_path(p, found["old"]["id"]), store.version_path(p, found["new"]["id"]), comments)
+    asked = store.version_dir(pid, found["old"]["id"]) / ROUND_CHECKS
+    after = _findings_of(store, pid)
+    if asked.exists() and after:                        # a comment a check wrote is answered by that check, not read as text
+        from ..backcheck.recheck import answer, tally
+
+        before = _json.loads(asked.read_text(encoding="utf-8"))
+        now = tally(after)
+        result.verdicts = [
+            answer(v, before["comments"][v.comment.id], before["checks"], now, after)
+            if v.comment.id in before["comments"] and not before["comments"][v.comment.id]["rewritten"] else v
+            for v in result.verdicts]
     job.progress(0.9, "writing the answers")
     out = result.to_dict()
     out.pop("old_pdf", None), out.pop("new_pdf", None)                 # paths of this computer are not part of the answer
