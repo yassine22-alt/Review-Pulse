@@ -1,0 +1,10 @@
+{
+ "graded_by": "an AI assistant that also wrote the change, checked by no person; judged with both splitters' samples mixed, before the key files were opened",
+ "date": "2026-12-01",
+ "definition": "as M51: one requirement or one list item with enough of its lead in to be understood; not cut mid sentence; not two articles together; not page furniture or a contents line; a whole non requirement counts as usable",
+ "usable": {
+  "IE": [3,5,9,11,17,18,24,25,26,28,30,32,34,38,40,47,48,51,55,59,60],
+  "PLU": [1,2,3,5,6,7,9,10,13,14,16,17,19,20,21,24,27,29,34,35,36,38,39,40,44,46,47,48,49,50,52,53,55,57,58,60]
+ },
+ "sampled": {"IE": 60, "PLU": 60}
+}
