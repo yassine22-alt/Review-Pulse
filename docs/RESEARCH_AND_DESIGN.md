@@ -139,7 +139,14 @@ the old and new splitter's samples mixed, judged (the blinding only partial, as 
 committed before the keys were opened. Usable: 60% against 57%, and 67% against 63%. **Missed, and, by the rule set before
 the run, removed.** Nothing had been lost (every word kept on six documents). Reading the failures showed why: most were lists
 introduced without a colon, sentences pointing back to something not shown, and page headers inside clauses. Punctuation is not
-where the structure is; the next attempt will take it from the page layout, on new documents.
+where the structure is.
+
+**Second attempt: take the structure from the page layout** ([M54](progress/M54_layout_context_plan.md)). Layout analysis models
+label list items, headings, headers and footers. We wrote down the same marks before testing on two further documents. Usable
+went from 30% to 40% on an Irish accessibility guide and from 47% to 73% on a French planning regulation. **Not kept:** the model
+called a real requirement line a page header and the change deleted it, which an existing test caught. Our "nothing lost" count
+had missed it, because it left out whatever the model itself had labelled as header or footer. The lesson is a design rule:
+**a model may add context, and may never remove the source's words.**
 
 ## 6. What we are working on next, and why
 
@@ -171,3 +178,4 @@ comparable with ours. Earlier notes on related work: [related_work.md](related_w
 | [M50](progress/M50_worked_cases_plan.md) | Worked cases before approval | two marks met, case count missed |
 | [M51](progress/M51_moroccan_documents_plan.md) | Official Moroccan documents | part 1 missed; parts 2 and 3 open |
 | [M52](progress/M52_self_contained_requirements_plan.md) | Self contained requirements | missed; removed |
+| [M54](progress/M54_layout_context_plan.md) | Context from the page layout | missed; removed |
