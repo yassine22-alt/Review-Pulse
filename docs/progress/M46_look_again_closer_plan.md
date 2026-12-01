@@ -38,4 +38,5 @@ confirmed there, even if it is elsewhere in the tile.
 
 ## Status
 
-30 November: **no result.** The job is waiting in the cluster queue.
+1 December: **no result.** The job ran on the cluster and failed after 6 minutes: the model server did not start. The close views
+had been prepared, but no question was asked, so none of the three marks is judged. This is neither a pass nor a miss.
