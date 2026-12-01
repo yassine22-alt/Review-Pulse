@@ -16,7 +16,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
-from judging import judge
+from judging import approve, judge
 
 from reviewpulse.app.api import create_app  # noqa: E402
 from reviewpulse.synth.make_plan import make_plan  # noqa: E402
@@ -87,7 +87,10 @@ def run_scenario(tmp_path, kind, kw):
             status[clause] = c.post(f"/api/projects/{pid}/interpret/{clause}").json()["status"]
             if status[clause] == "DRAFTED":
                 judge(c, pid, clause)
-                c.post(f"/api/projects/{pid}/decision", json={"clause": clause, "action": "approve", "reviewer": "t"})
+                noted, answer = approve(c, pid, clause)
+                assert answer.status_code == 200, (clause, answer.json())
+                # one warning on this document, and it is a false one: "other than itself" is held by how routes are followed
+                assert [n["words"] for n in noted] == (["other than itself"] if clause == "Art. 2" else []), clause
         c.patch(f"/api/projects/{pid}", json={"inventory_reviewed": True})
         wait(c, pid, c.post(f"/api/projects/{pid}/check").json())
         findings = c.get(f"/api/projects/{pid}/findings").json()["findings"]

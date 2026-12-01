@@ -76,6 +76,11 @@ de plus de 150 chambres", "inférieur ou égal à 300.000 DH", "si la superficie
 fee brackets ("Entre 1.000.001 DH et 5 millions"). The two false warnings are on long descriptive passages with no obligation.
 The word list was not changed after the run.
 
+**A false warning seen after the decision.** On our own English test document, "…without passing through a bathroom, a WC or a
+bedroom **other than** itself" is warned about, although the drafted rule does hold it (routes never count the room they start
+from as one passed through). The reviewer has to read the note and tick that they did; the automated tests expect exactly this
+one note.
+
 **Limits.** French only. One judge, an AI assistant that also wrote the word list, checked by no person; it judged before running
 the detector, but it knew the list. The test measures whether sentences with conditions are found, not whether a reviewer then
 fixes the rule.

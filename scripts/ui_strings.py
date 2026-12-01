@@ -48,6 +48,7 @@ def wanted() -> set[str]:
     out |= constants(files["review/Resubmission.tsx"], "STATUS", ("label",))
     out |= constants(files["review/SignOff.tsx"], "EXPORTS", ("label", "hint"))
     out |= constants(files["review/plain.ts"], "OUTCOMES")
+    out |= constants(files["review/Requirements.tsx"], "GROUPS", ("title",))
     # what the server sends and the screens look up
     states = yaml.safe_load((ROOT / "src/reviewpulse/report/reviewer_states.yaml").read_text(encoding="utf-8"))
     out |= {v["label"] for v in states["statuses"].values()} | set(states["results"]) | set(states["signoff_results"])

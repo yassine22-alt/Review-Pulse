@@ -48,7 +48,12 @@ def main(plan: Path, doc: Path, out: Path) -> None:
             r = c.post(f"/api/projects/{pid}/interpret/{cl['id']}")
             if r.status_code == 200 and r.json()["status"] == "DRAFTED":
                 drafted += 1
-                d = c.post(f"/api/projects/{pid}/decision", json={"clause": cl["id"], "action": "approve", "reviewer": "Demo Reviewer"})
+                rv = c.post(f"/api/projects/{pid}/review", json={"clause": cl["id"]}).json()
+                critic = rv.get("review", {}).get("review", {})
+                # the scripted reviewer reads the missing condition note (M53); a note of the second reader still blocks
+                ack = bool(rv.get("conditions")) and not (critic.get("issues") or critic.get("limitations"))
+                d = c.post(f"/api/projects/{pid}/decision",
+                           json={"clause": cl["id"], "action": "approve", "reviewer": "Demo Reviewer", "acknowledge": ack})
                 approved += d.status_code == 200
         print(f"clauses {len(clauses)}, rules written {drafted}, approved {approved}")
         if approved:

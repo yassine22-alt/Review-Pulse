@@ -17,7 +17,7 @@ pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
-from judging import judge
+from judging import approve, judge
 from test_scenarios import DOC, RULES, Scripted, wait  # noqa: E402
 
 from reviewpulse.app.api import create_app  # noqa: E402
@@ -41,7 +41,7 @@ def flow(tmp_path, kw, plan_kind="pdf"):
     for clause in RULES:
         if c.post(f"/api/projects/{pid}/interpret/{clause}").json()["status"] == "DRAFTED":
             judge(c, pid, clause, "Test Reviewer")
-            c.post(f"/api/projects/{pid}/decision", json={"clause": clause, "action": "approve", "reviewer": "Test Reviewer"})
+            assert approve(c, pid, clause, "Test Reviewer")[1].status_code == 200, clause
     wait(c, pid, c.post(f"/api/projects/{pid}/check").json())
     return c, pid
 

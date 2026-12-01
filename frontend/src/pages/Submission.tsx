@@ -59,7 +59,8 @@ export function Submission({ user }: { user: User }) {
 
   if (!project) return problem ? <Problem text={problem} /> : <Spinner label={t("Opening the submission")} />;
   const s = stage(project);
-  const failed = jobs.filter((j) => j.status === "failed");
+  // newest first: a failure that a later run of the same job made good is no longer the reviewer's concern
+  const failed = jobs.filter((j, i) => j.status === "failed" && !jobs.slice(0, i).some((k) => k.kind === j.kind && k.status === "done"));
   const reviewable = project.analysed && !!project.requirements && running.length === 0;
   const settledAll = !!figures && figures.requirements > 0 && figures.settled === figures.requirements && figures.to_review === 0;
   const signedAll = !!figures && figures.signed > 0 && figures.to_sign === 0;
