@@ -142,9 +142,13 @@ def _label(menu: dict, kind: str) -> str:
     return LABELS.get(kind) or menu[kind].rstrip(".")
 
 
-def concerns(node, out: list | None = None) -> list[str]:
+def concerns(node, out: list | None = None, asserted: bool = True) -> list[str]:
     """The kinds of requirement a rule states, as ids of `kind_choices`: route, link, count, a yes/no fact. A numeric limit on
-    a measured quantity is not listed here: `check_measured` asks about it with the precise quantity."""
+    a measured quantity is not listed here: `check_measured` asks about it with the precise quantity.
+
+    ``asserted``: this node is itself required to be true or false (the whole requirement, a part of an all, any or not, the body
+    of a forall or exists). A yes/no fact standing there states the same requirement as the fact compared with true or false, so
+    both are listed. A fact in a filter (``where``) only chooses which things the rule speaks of and is not listed."""
     out = [] if out is None else out
     if isinstance(node, dict):
         kind = node.get("node")
@@ -154,17 +158,20 @@ def concerns(node, out: list | None = None) -> list[str]:
             out.append("link")
         elif kind == "count" and "count" not in out:
             out.append("count")
+        elif kind == "fact" and asserted and node["name"] not in out:
+            out.append(node["name"])             # check_concern asks only about the ones the plan declares as yes/no facts
         elif kind in ("eq", "ne"):
             sides = [node.get("left"), node.get("right")]
             facts = [x for x in sides if isinstance(x, dict) and x.get("node") == "fact"]
             bools = [x for x in sides if isinstance(x, dict) and x.get("node") == "literal" and isinstance(x.get("value"), bool)]
             if facts and bools and facts[0]["name"] not in out:
                 out.append(facts[0]["name"])
-        for v in node.values():
-            concerns(v, out)
+        for key, v in node.items():
+            below = asserted and (key == "args" and kind in ("all", "any", "not") or key == "body" and kind in ("forall", "exists"))
+            concerns(v, out, below)
     elif isinstance(node, list):
         for v in node:
-            concerns(v, out)
+            concerns(v, out, asserted)
     return out
 
 
