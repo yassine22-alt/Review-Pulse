@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PORT = 8766
-CAPTION_JS = """([step, text]) => {
+CAPTION_JS = """([step, text, top]) => {
   let box = document.getElementById('demo-caption');
   if (!box) {
     box = document.createElement('div'); box.id = 'demo-caption';
@@ -42,6 +42,7 @@ CAPTION_JS = """([step, text]) => {
     box.appendChild(s); }
   const p = document.createElement('span'); p.textContent = text; box.appendChild(p);
   box.style.display = text ? 'flex' : 'none';
+  box.style.top = top ? '118px' : 'auto'; box.style.bottom = top ? 'auto' : '128px';
 }"""
 ACCEPT_REST_JS = """async (pid) => {
   const said = await (await fetch('/api/auth/session')).json();
@@ -100,19 +101,31 @@ def main() -> None:
                 time.sleep(1)
         with sync_playwright() as pw:
             browser = pw.chromium.launch(channel=args.browser)
+            # the first look at the large set after a start loads its 23 sheets (about 15 s): done before the video begins,
+            # as on a server that has been running
+            warm = browser.new_context()
+            first = warm.new_page()
+            first.goto(base)
+            first.locator("input[type=email]").fill(email)
+            first.locator("input[type=password]").fill(password)
+            first.locator("form button").first.click()
+            first.wait_for_selector("a[href^='#/submissions/']", timeout=120000)
+            first.wait_for_load_state("networkidle", timeout=120000)
+            warm.close()
             context = browser.new_context(viewport={"width": 1440, "height": 900}, record_video_dir=str(out),
                                           record_video_size={"width": 1440, "height": 900}, accept_downloads=True)
             context.add_init_script("try { localStorage.setItem('reviewpulse.lang', 'en') } catch (e) {}")
             page = context.new_page()
+            page.set_default_timeout(90000)
             video = page.video
             started = time.time()
 
             def pause(seconds: float) -> None:
                 page.wait_for_timeout(int(seconds * args.pace * 1000) + 150)
 
-            def say(step: str, text: str, seconds: float = 5.0) -> None:
+            def say(step: str, text: str, seconds: float = 5.0, top: bool = False) -> None:
                 marks.append((round(time.time() - started), f"[{step}] {text}"))
-                page.evaluate(CAPTION_JS, [step, text])
+                page.evaluate(CAPTION_JS, [step, text, top])
                 if args.pace < 1:                                   # a rehearsal keeps a picture of every caption to check
                     (out / "frames").mkdir(exist_ok=True)
                     page.wait_for_timeout(500)
@@ -126,6 +139,7 @@ def main() -> None:
                 pause(seconds)
 
             def desk(name: str) -> None:
+                page.goto("about:blank")      # after a title card, an address that differs only after # loads nothing
                 page.goto(f"{base}/#/")
                 page.wait_for_selector("a[href^='#/submissions/']")
                 page.locator("a[href^='#/submissions/']", has_text=name).first.click()
@@ -183,11 +197,11 @@ def main() -> None:
                                 "that.", 5)
                 sheet(1)
                 page.get_by_role("button", name="What was read", exact=True).click()
-                say("Behind", "Lines and text become walls, doors, windows, rooms and routes. The scale comes from the "
-                              "written dimensions, window heights from the table.", 9)
+                say("Behind", "Lines and text become walls, doors, windows, rooms and routes. A small trained drawing model "
+                              "helps find the walls. The scale comes from the written dimensions.", 9, top=True)
                 page.get_by_role("button", name="Corrections", exact=True).first.click()
-                say("2 Findings", "The built in checks ran with no model. Each finding says where, what was measured, and "
-                                  "what is required.", 5)
+                say("2 Findings", "The built in checks are plain programs: no language model. Each finding says where, what "
+                                  "was measured, and what is required.", 6)
                 show("C-T1")
                 say("2 Findings", "Looks fine at a glance. Followed room by room, Chambre 3 has no way out except through "
                                   "the bathroom. The route is drawn.", 8)
@@ -308,7 +322,8 @@ def main() -> None:
                      ["1. The model may only <b>propose</b> a measured rule, from the sentence and what the plan provides.",
                       "2. The proposal is compared with the sentence: numbers, units, direction, what is measured.",
                       "3. The reviewer judges made up cases <b>before</b> seeing the rule's answers, then approves.",
-                      "In our test on 301 checklist lines, these checks cut bad rules from 12 to 2 with no right rule lost."],
+                      "In our test on 301 checklist lines, the automatic comparison (step 2) cut bad rules from 12 to 2, with no right "
+                      "rule lost."],
                      11)
                 desk("Rabat")
                 page.get_by_role("tab", name=re.compile("^Requirements")).click()
@@ -329,7 +344,8 @@ def main() -> None:
                 expect(approve).to_be_visible(timeout=240000)
                 if clause.locator(".confirm input[type=checkbox]").count():
                     clause.locator(".confirm input[type=checkbox]").scroll_into_view_if_needed()
-                    say("6 New rule", "Every note must be read before approval.", 4)
+                    say("6 New rule", "A small model's notes: some miss the point. They approve nothing. The reviewer must "
+                                      "read them before approving.", 7)
                     clause.locator(".confirm input[type=checkbox]").check()
                 worked = clause.locator(".worked")
                 asked = worked.locator("li:has(fieldset)")
@@ -362,7 +378,7 @@ def main() -> None:
                 approve.scroll_into_view_if_needed()
                 approve.click()
                 expect(page.get_by_role("heading", name="Covered by an approved check")).to_be_visible(timeout=60000)
-                say("6 New rule", "Approved in the reviewer's name. From now on it runs without any model.", 4)
+                say("6 New rule", "Approved in the reviewer's name. From now on it runs without any language model.", 4)
                 page.get_by_text("Let the tool propose measured checks").first.click()
                 page.get_by_role("button", name="Run the approved checks").click()
                 page.wait_for_timeout(1500)
@@ -409,6 +425,9 @@ def main() -> None:
                       "The full record: docs/RESEARCH_AND_DESIGN.md"], 12)
             except _Stop:
                 pass
+            except Exception:
+                page.screenshot(path=out / "failed.png")          # what was on the screen when a step failed
+                raise
             context.close()
             target = out / "reviewpulse_demo.webm"
             target.unlink(missing_ok=True)
