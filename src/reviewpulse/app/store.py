@@ -183,6 +183,7 @@ class Store:
                 self._keep_plan(p, legacy.name, legacy.read_bytes())
                 legacy.unlink()
             path = self._keep_plan(p, name, data)
+            p.inventory_reviewed = False       # it was said of the drawings looked at then, not of these
             shutil.rmtree(self.run_dir(p.id), ignore_errors=True)
         else:
             folder = self.dir(p.id) / "inputs" / "req"

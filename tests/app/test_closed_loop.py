@@ -172,6 +172,27 @@ def test_a_pass_needs_a_person_to_confirm_the_inventory(env, tmp_path_factory):
     assert [f["verdict"] for f in mine] == ["PASS"]
 
 
+def test_a_new_drawing_withdraws_the_inventory_confirmation(env, tmp_path_factory):
+    """The confirmation is about the drawings that were looked at: it must not let a later upload pass unreviewed."""
+    c, _ = env
+    first = make_plan(tmp_path_factory.mktemp("first"), seed=5, errors=(), png=False)
+    pid = project_with_plan_and_document(c, first)
+    c.post(f"/api/projects/{pid}/interpret/Art. 6.1")
+    judge(c, pid, "Art. 6.1")
+    c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K"})
+    c.patch(f"/api/projects/{pid}", json={"inventory_reviewed": True})
+
+    second = make_plan(tmp_path_factory.mktemp("second"), seed=6, errors=(), png=False)
+    with open(second["dxf"], "rb") as f:
+        wait(c, pid, c.post(f"/api/projects/{pid}/plan", files={"file": ("plan.dxf", f)}).json())
+    assert c.get(f"/api/projects/{pid}").json()["inventory_reviewed"] is False
+
+    wait(c, pid, c.post(f"/api/projects/{pid}/check").json())
+    mine = [f for f in c.get(f"/api/projects/{pid}/findings").json()["findings"] if f["rule_id"] == "I-Art._6.1"]
+    assert [f["verdict"] for f in mine] == ["WARNING"]
+    assert "INCOMPLETE_INVENTORY" in {i["code"] for i in mine[0]["assessment"]["evidence_issues"]}
+
+
 def test_the_second_readers_notes_must_be_acknowledged_and_stay_on_record(env, plan):
     c, model = env
     pid = project_with_plan_and_document(c, plan)
