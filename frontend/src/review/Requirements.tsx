@@ -130,7 +130,10 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
   const [found, setFound] = useState<PartSearch | null>(null);
   const [searching, setSearching] = useState(false);
   const notes = [...(reading?.review?.review?.issues ?? []).map((i) => i.message),
-    ...(reading?.review?.review?.limitations ?? [])];
+    ...(reading?.review?.review?.limitations ?? []),
+    ...(reading?.conditions ?? []).map((c) => c.kind === "exception"
+      ? t("The requirement states an exception that the check does not hold: \"{words}\"", { words: c.words })
+      : t("The requirement says when it applies, and the check does not hold it: \"{words}\"", { words: c.words }))];
   const picks = reading?.evidence?.chosen ? { chosen: reading.evidence.chosen, checks: reading.evidence.checks } : null;
   const ticked = (found?.parts ?? []).filter((p) => marks[p.text]).map((p) => ({ text: p.text, mark: marks[p.text] }));
 
@@ -221,6 +224,7 @@ function ClauseCard({ url, clause, reading, mine, earlier, group, open, toggle, 
                 <div className={notes.length ? "question" : ""}>
                   <h4>{t("Second reading of the check")}</h4>
                   {notes.length ? <ul>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : <p>{t("Nothing to add.")}</p>}
+                  <p className="muted">{t("The warning about missing conditions looks for words such as \"unless\" or \"where\". In our test it found about half of the sentences that have a condition: read the requirement for others.")}</p>
                 </div>
               )}
               {reading.review && !reading.decision && (

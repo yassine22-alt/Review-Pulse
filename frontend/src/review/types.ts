@@ -74,6 +74,7 @@ export interface Reading {
   plain_applies_when?: string; plain_unless?: string; notes?: string[];
   preview?: { outcome: string; missing?: string[] };
   review?: { review?: { issues?: { message: string }[]; limitations?: string[] } };
+  conditions?: { kind: "exception" | "application"; words: string }[];
   decision?: { state: "approved" | "rejected"; by: string; at: string } | null;
   evidence?: Evidence;
 }

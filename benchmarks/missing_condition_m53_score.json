@@ -1,0 +1,152 @@
+{
+ "totals": {
+  "positives": 46,
+  "found": 22,
+  "warned": 24,
+  "right": 22
+ },
+ "recall": 0.4782608695652174,
+ "precision": 0.9166666666666666,
+ "documents": {
+  "CASA": {
+   "positives": 30,
+   "found": 17,
+   "warned": 17,
+   "missed": [
+    5,
+    12,
+    19,
+    20,
+    23,
+    26,
+    28,
+    31,
+    41,
+    42,
+    46,
+    48,
+    55
+   ],
+   "warned_without_a_condition": [],
+   "words": {
+    "4": [
+     "à l’exception des ouvrages hydrauliques",
+     "En cas de réduction de ladite emprise de servitude non ædificandi"
+    ],
+    "7": [
+     "si elles constituent"
+    ],
+    "11": [
+     "Dans le cas où le ratio appliqué à l’opération dépasserait 02 m² par logement une majoration de la surface hors œuvre nette SHON totale de la zone pourrait …"
+    ],
+    "18": [
+     "En cas de réduction des emprises dédiées aux ouvrages d’art"
+    ],
+    "24": [
+     "En cas de réalisation du projet dans son intégralité"
+    ],
+    "25": [
+     "Lorsqu’il est construit sur un terrain une surface hors œuvre nette de bureaux dépassant 2500m²"
+    ],
+    "33": [
+     "Dans le cas de regroupement de parcelles contigües par un même propriétaire"
+    ],
+    "34": [
+     "ne s’applique pas aux"
+    ],
+    "36": [
+     "sauf en cas d'utilisation de matériaux locaux tel que marbre ou pierre dans une proportion ne dépassant pas 25%",
+     "en cas d'utilisation de matériaux locaux tel que marbre ou pierre dans une proportion ne dépassant pas 25%"
+    ],
+    "37": [
+     "Sauf disposition contraire"
+    ],
+    "43": [
+     "si les caractéristiques de la voie rendent difficiles la circulation ou l’utilisation des engins de lutte contre l'incendie ou l’enlèvement des ordures …",
+     "si les accès présentent un risque pour la sécurité des usagers des voies publiques ou des personnes utilisant ces accès",
+     "lorsque le terrain est desservi par plusieurs voies",
+     "lorsque la personne handicapée peut y entrer"
+    ],
+    "47": [
+     "Lorsqu'une construction existante n'est pas conforme aux dispositions applicables dans la zone où elle se situe"
+    ],
+    "49": [
+     "si elle pose un problème de sécurité et notamment si elle présente des risques d’incendie ou d’explosion",
+     "si elle crée des désagréments pour la population alentours"
+    ],
+    "52": [
+     "Lorsqu’il est construit sur un terrain une surface hors œuvre nette relevant d’une ou plusieurs de ces destinations et dépassant 500m²"
+    ],
+    "53": [
+     "lorsque des nécessités propres au fonctionnement particulier d’un équipement le justifieront",
+     "s’il s'agit d'équipements existants"
+    ],
+    "58": [
+     "en cas de l’intégration de l’une ou de l’ensemble des règles alternatives ne peuvent dépasser 25% de la surface de planchers hors œuvre nette générée par …"
+    ],
+    "59": [
+     "dans le cas de configurations particulières de terrain en relation avec les niveaux des espaces libres des terrains voisins ou lorsque la modification du …",
+     "lorsque la modification du relief proposée est de nature à améliorer l’aspect paysager et le respect de l'environnement",
+     "dans le cas où l'usage du terrain (terrain d'éducation physique"
+    ]
+   }
+  },
+  "AUTO": {
+   "positives": 16,
+   "found": 5,
+   "warned": 7,
+   "missed": [
+    2,
+    10,
+    16,
+    18,
+    21,
+    23,
+    25,
+    26,
+    30,
+    34,
+    36
+   ],
+   "warned_without_a_condition": [
+    8,
+    32
+   ],
+   "words": {
+    "5": [
+     "si la superficie couverte est inférieure ou égale à 300 m²  60 DH/m²si la superficie couverte varie de 301 à 400 m²  100 DH/m² si la superficie couverte …",
+     "si la superficie couverte varie de 401 à 500 m²  150 DH/m² si la superficie couverte est supérieure à 500 m² | https://portail.tax.gov.ma/wps/portal …",
+     "si la superficie couverte est supérieure à 500 m² | https://portail.tax.gov.ma/wps/portal /DGI/Accueil"
+    ],
+    "8": [
+     "s’il existe des caissons insonorisés qui diminuent le volume sonore",
+     "lorsqu’il n’est pas possible d’ouvrir les fenêtres sur l’extérieur notamment du fait des nuisances sonores",
+     "lorsque de gros travaux ne sont pas envisageables"
+    ],
+    "12": [
+     "si la superficie couverte est supérieure à 500 m² sociale de solidarité sur les livraisons à soi- même de construction d’habitation personnelle …",
+     "s’il le souhaite souscrire à une assurance multirisques habitation afin de protéger au mieux sa future maison et se prémunir d’un maximum de risques",
+     "quand les conditions de sécurité ne sont plus remplies"
+    ],
+    "20": [
+     "si la superficie couverte varie de 401 à 500 m² "
+    ],
+    "24": [
+     "si la superficie couverte est inférieure ou égale à 300 m² "
+    ],
+    "27": [
+     "si le terrain concerné n'est pas raccordé à un réseau d'assainissement ou de distribution d'eau potable",
+     "s'il passe à proximité",
+     "si la maison est implantée plus bas que le réseau d'évacuation",
+     "si le terrain est considéré comme constructible par les documents d'urbanisme"
+    ],
+    "32": [
+     "si sa durée de vie est courte",
+     "quand les espaces et installations le permettent ou grâce à des chauffages d’appoint",
+     "quand il n'y en a pas",
+     "s’il s’agit d’un foyer fermé* ou d’un insert * est plus conséquente que celle de la pose d’un poêle"
+    ]
+   }
+  }
+ }
+}

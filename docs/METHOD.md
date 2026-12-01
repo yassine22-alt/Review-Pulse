@@ -128,6 +128,8 @@ from one document or drawing set are not independent, so the true uncertainty is
 | Worked cases: comparison turned round caught (M50) | 552/552 | 100% | 99.3 to 100 |
 | Worked cases: limit changed caught (M50) | 550/551 | 99.8% | 99.0 to 100 |
 | Worked cases: removed condition caught (M50) | 0/482 | 0% | 0 to 0.8 |
+| Missing condition warning: sentences with a condition found (M53) | 22/46 | 47.8% | 34.1 to 61.9 |
+| Missing condition warning: warnings right (M53) | 22/24 | 91.7% | 74.2 to 97.7 |
 
 **What the intervals say:** on the retrieval and vision tests the samples are small enough that several differences between
 methods would not be resolved. The comparisons we act on are the large ones (bad rules 92 against 11; text search against
@@ -152,6 +154,8 @@ visual search on whole sets), and each is still from a few documents.
 | Find then verify scoring (M39 to M43) | `python scripts/find_verify_score.py <pack> <results>` after `find_verify_pack.py` and the GPU job |
 | Moroccan documents, splitting (M51) | `scripts\run_m51_split_laptop.cmd` (documents downloaded from the addresses on the page; not committed) |
 | Self contained requirements (M52, removed) | at commit `da2b0a4`: `scripts\run_m52_laptop.cmd` |
+| Missing condition warning (M53) | `python scripts/m53_sample.py reports/m53`, then `python scripts/m53_score.py reports/m53` |
+| French plans with planted errors (M51 part 3) | `python scripts/m51_part3.py reports/m51` |
 | Context from the page layout (M54, removed) | at commit `8842856`: `python scripts/m54_split.py reports/m54` |
 
 Drawings and requirement documents are not redistributed; each page gives their source.

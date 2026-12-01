@@ -20,6 +20,8 @@ from ..factgraph.convert import to_graph
 from ..factgraph.from_building import from_building, set_notes
 from ..files import publish
 from ..interpreter.checked import checked_draft
+from ..interpreter.conditions import missing_conditions
+from ..interpreter.conditions import note as condition_note
 from ..interpreter.context import assemble_context
 from ..interpreter.review import ReviewArtifact, approve_program, review_program
 from ..interpreter.runtime import run_program
@@ -461,10 +463,13 @@ def review_clause(store: Store, pid: str, clause_id: str, llm_factory: Callable[
         raise ValueError("the drafting model is not available")
     context = _context(store, pid, clause_id)
     _, inputs, _ = _plan(store, pid)
-    review = review_program(Program.model_validate(entry["program"]), context, inputs, client)
+    program = Program.model_validate(entry["program"])
+    review = review_program(program, context, inputs, client)
+    # no model: words of exception or application in the sentence that the rule holds nothing for (docs/progress/M53)
+    conditions = missing_conditions(next(c.text for c in context.clauses if c.id == context.target), program)
     with _lock(pid):                                  # re-read: other clauses may have changed while the model worked
         results, entry = _entry(store, pid, clause_id)
-        entry["review"] = review
+        entry["review"], entry["conditions"] = review, conditions
         _save(store, pid, results)
     return entry
 
@@ -577,8 +582,11 @@ def decide_clause(store: Store, pid: str, clause_id: str, action: str, reviewer:
         artifact = ReviewArtifact.model_validate(entry["review"])
         approved = approve_program(Program.model_validate(entry["program"]), context, inputs, artifact, reviewer,
                                    acknowledge=acknowledge)
+        warned = [condition_note(c) for c in entry.get("conditions", [])]
+        if warned and not acknowledge:
+            raise ValueError("read the notes of the second reading before approving")
         judged = _case_record(store, pid, entry)        # asked last: the older conditions name their own reason first
-        notes = [i.message for i in artifact.review.issues] + list(artifact.review.limitations)
+        notes = [i.message for i in artifact.review.issues] + list(artifact.review.limitations) + warned
         update = {"approved_program": approved.model_copy(update={"id": rule_id(clause_id)}).model_dump(mode="json"),
                   "decision": {"state": "approved", "by": reviewer.strip(), "at": _now(), "note": note.strip(),
                                "acknowledged_notes": notes if acknowledge else [], "worked_cases": judged}}

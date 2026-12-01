@@ -55,3 +55,27 @@ the warning finds sentences with conditions, not whether a reviewer then fixes t
 therefore drawn from the requirements offered by the splitter **as it is now** (without that change), on the same two documents.
 Their M52 samples have been read; the detector's words, written above before that reading, are not changed.
 
+## Results (1 December 2026)
+
+96 requirements were judged (46 with a condition), the judgements
+([missing_condition_m53_judgements.json](../../benchmarks/missing_condition_m53_judgements.json)) pushed, and only then the
+detector run ([score](../../benchmarks/missing_condition_m53_score.json), `python scripts/m53_score.py reports/m53`).
+
+| Mark | Needed | Result | 95% interval (Wilson) |
+| --- | --- | --- | --- |
+| A. Requirements with a condition that get a warning | 80% | **missed**: 22/46 = 47.8% | 34.1 to 61.9 |
+| B. Warnings that are on such a requirement | 60% | met: 22/24 = 91.7% | 74.2 to 97.7 |
+
+**Decision, by the rule set before the run:** only A is missed, so the warning may be shown, with the page saying what it
+misses. **It is in the app**, in the second reading of a drafted check; approving needs "I read these notes", and the screen says
+the warning found about half of the sentences with a condition in our test.
+
+**What it misses (24).** Mostly conditions with **no cue word**: the scope written as a phrase ("Dans les zones de villas",
+"pour la zone urbaine A", "Pour les parkings de moins de 50 places" in a long article), a threshold on the subject ("les hôtels
+de plus de 150 chambres", "inférieur ou égal à 300.000 DH", "si la superficie..." written against the unit without a space), and
+fee brackets ("Entre 1.000.001 DH et 5 millions"). The two false warnings are on long descriptive passages with no obligation.
+The word list was not changed after the run.
+
+**Limits.** French only. One judge, an AI assistant that also wrote the word list, checked by no person; it judged before running
+the detector, but it knew the list. The test measures whether sentences with conditions are found, not whether a reviewer then
+fixes the rule.

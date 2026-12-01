@@ -84,7 +84,7 @@ always answers as the intended rule would:
 | A condition **removed** | **0%** (as we predicted in the plan) | no mark |
 
 **Decisions that follow from the result.** As the plan had said, cases gate approval only for rules needing at most 10. Because
-a missing condition can never be caught this way, the screen lists **everything the rule looks at**, and we now work on warning
+a missing condition can never be caught this way, the screen lists **everything the rule looks at**, and we then built a warning
 about conditions the sentence has and the rule lacks (section 6). **What this does not show:** how well real people answer.
 
 ## 4. Where a thing is drawn and not written: find, then verify
@@ -160,7 +160,7 @@ because only the name of the measured quantity gives it away.
 | Weakness we measured | What published work suggests | Our plan |
 | --- | --- | --- |
 | A rule that measures the **wrong quantity** looks right | [ClarifyGPT](https://dl.acm.org/doi/10.1145/3660810) samples several programs, runs them on the same inputs and asks only where they differ (their Pass@1 for GPT-4: 71% to 81%) | Draft each rule several times, run all on shared worked cases, ask the reviewer where they disagree. To be tested with the local model: **not built** |
-| A **missing condition** is invisible to cases | Turning a rule back into words and re-formalizing cannot see an omission made both times, as its authors note ([roundtrip verification](https://arxiv.org/html/2604.25031)) | Check the sentence: when it says "unless", "except", "where", "sauf" and the rule holds nothing for it, show those words before approval. **Not built** |
+| A **missing condition** is invisible to cases | Turning a rule back into words and re-formalizing cannot see an omission made both times, as its authors note ([roundtrip verification](https://arxiv.org/html/2604.25031)) | Check the sentence: when it says "unless", "except", "where", "sauf" and the rule holds nothing for it, show those words before approval. **Built** after a test with marks set first ([M53](progress/M53_missing_condition_warning_plan.md)): 92% of its warnings were right (mark 60%), but it found only 48% of sentences with a condition (mark 80%, missed). Shown with that limit written on the screen |
 | A review saves time only when it covers enough | [Seattle's evaluation of an AI pre-screening tool](https://www.seattle.gov/documents/Departments/Performance/Publications/2026CivCheckEvaluationReport.pdf): 92% agreement on plan review checks, and broader coverage is what removes review cycles | Report coverage per requirement, as the product already does, and widen what can be checked |
 
 ## How much of each source we read
@@ -185,4 +185,5 @@ comparable with ours. Earlier notes on related work: [related_work.md](related_w
 | [M50](progress/M50_worked_cases_plan.md) | Worked cases before approval | two marks met, case count missed |
 | [M51](progress/M51_moroccan_documents_plan.md) | Official Moroccan documents | splitting missed; drafting inconclusive (0 of 2 rules right, 18 of 20 refused); French plan met (36/36) |
 | [M52](progress/M52_self_contained_requirements_plan.md) | Self contained requirements | missed; removed |
+| [M53](progress/M53_missing_condition_warning_plan.md) | Warning for a condition the rule lacks | warnings right 92%, found 48% (mark missed); shown with the limit stated |
 | [M54](progress/M54_layout_context_plan.md) | Context from the page layout | missed; removed |

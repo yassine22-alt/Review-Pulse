@@ -260,3 +260,23 @@ def test_a_check_with_more_cases_than_the_limit_does_not_wait_for_them(env, plan
     got = c.post(f"/api/projects/{pid}/decision", json={"clause": "Art. 6.1", "action": "approve", "reviewer": "K"})
 
     assert got.status_code == 200 and got.json()["decision"]["worked_cases"]["required"] is False
+
+
+def test_a_condition_the_rule_lacks_is_a_note_that_must_be_acknowledged(env, plan, monkeypatch):
+    """The warning of docs/progress/M53 in the app. The detector itself is tested in tests/unit/test_missing_conditions.py."""
+    from reviewpulse.app import interpret
+
+    monkeypatch.setattr(interpret, "missing_conditions",
+                        lambda sentence, program: [{"kind": "exception", "words": "except doors to cupboards"}])
+    c, _ = env
+    pid = project_with_plan_and_document(c, plan)
+    c.post(f"/api/projects/{pid}/interpret/Art. 6.1")
+    read = c.post(f"/api/projects/{pid}/review", json={"clause": "Art. 6.1"}).json()
+    assert read["conditions"] == [{"kind": "exception", "words": "except doors to cupboards"}]
+    judge(c, pid, "Art. 6.1")
+    approve = {"clause": "Art. 6.1", "action": "approve", "reviewer": "K"}
+    blocked = c.post(f"/api/projects/{pid}/decision", json=approve)
+    assert blocked.status_code == 409 and "notes" in blocked.json()["detail"]
+    ok = c.post(f"/api/projects/{pid}/decision", json={**approve, "acknowledge": True})
+    assert ok.status_code == 200
+    assert any("except doors to cupboards" in n for n in ok.json()["decision"]["acknowledged_notes"])
