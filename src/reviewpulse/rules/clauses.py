@@ -17,8 +17,6 @@ import warnings
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from . import layout
-
 ARTICLE_RE = re.compile(r"^\s*(?:#+\s*)?(Article|Art\.?)\s*(\d+(?:[.\-]\d+)*)\b", re.I)
 NUMBERED_RE = re.compile(r"^\s*(?:#+\s*)?(\d+(?:\.\d+){0,3})[.)]?\s+(?=[A-ZÀ-Ýa-zà-ý☐(])")
 SUBITEM_RE = re.compile(r"^\s*([a-z])\)\s+")
@@ -42,7 +40,6 @@ class Clause:
     parent: str | None = None
     kind: str = "article"         # article | numbered | subitem | table_row | heading
     scope: str = ""               # the last heading above the clause ("Junctions and cavity closures"): what the clause is about
-    lead: str = ""                # context from the page layout, shown beside the clause (rules/layout.py)
 
 
 PAGE_NUMBER_RE = re.compile(r"(?:page|p\.|seite|página)?\s*\d{1,4}(?:\s*(?:/|of|sur|von|de)\s*\d{1,4})?", re.I)
@@ -345,17 +342,14 @@ def _ocr_if_scanned(page, blocks: list[str]) -> list[str]:
         return blocks
 
 
-def _pdf_text(path: Path) -> tuple[str, list[tuple[int, int]], list[str], list]:
-    """Concatenated text, (page start offset, page number) list, table rows as text, and each page's labelled layout blocks."""
+def _pdf_text(path: Path) -> tuple[str, list[tuple[int, int]], list[str]]:
+    """Concatenated text, (page start offset, page number) list and table rows as text."""
     import pymupdf
 
     doc = pymupdf.open(path)
     parts, pages = [], []
     off = 0
-    raw = [page.get_text("blocks", sort=True) for page in doc]            # read before the layout model labels the page
-    labelled = [layout.page_boxes(page) if layout.enabled() else None for page in doc]
-    per_page = [_mark_indented_items(reading_order(layout.without_furniture(blocks, boxes), page.rect.width))
-                for page, blocks, boxes in zip(doc, raw, labelled)]
+    per_page = [_mark_indented_items(reading_order(page.get_text("blocks", sort=True), page.rect.width)) for page in doc]
     per_page = [_ocr_if_scanned(page, blocks) for page, blocks in zip(doc, per_page)]
     running = _running_text(per_page)
     ruled = []
@@ -371,7 +365,7 @@ def _pdf_text(path: Path) -> tuple[str, list[tuple[int, int]], list[str], list]:
     if unscanned:
         warnings.warn(f"{path.name}: tables on pages {unscanned[0]}-{unscanned[-1]} were not scanned (the limit is "
                       f"{TABLE_PAGE_BUDGET} pages with ruling lines, or a table reader did not answer); their text is still read as ordinary text", stacklevel=2)
-    return "".join(parts), pages, rows, labelled
+    return "".join(parts), pages, rows
 
 
 def _page_of(offset: int, pages: list[tuple[int, int]]) -> int:
@@ -750,11 +744,9 @@ def _unique(cid: str, used: set[str], scope: str) -> str:
 def split_document(path: str | Path) -> tuple[str, list[Clause]]:
     path = Path(path)
     if path.suffix.lower() == ".pdf":
-        full, pages, rows, labelled = _pdf_text(path)
+        full, pages, rows = _pdf_text(path)
         full, pages = prepare_items(full, pages)
         clauses = split_text(full, pages)
-        for cid, context in layout.contexts_for(clauses, full, labelled).items():
-            next(c for c in clauses if c.id == cid).lead = context
         used = {c.id for c in clauses}
         header_of: dict[str, str] = {}                  # table id -> the text of its header row
         count: dict[str, int] = {}                      # table id -> rows written so far
@@ -895,7 +887,7 @@ def _numbered_label(fmt: str, level: int, n: int, counters: dict, num_id: str) -
     return ".".join(str(x) for x in parts)
 
 
-SPLITTER_VERSION = "16"     # change it whenever the splitting rules change: cached splits are then ignored
+SPLITTER_VERSION = "14"     # change it whenever the splitting rules change: cached splits are then ignored
 
 
 def split_cached(path: str | Path, cache_dir: str | Path) -> tuple[str, list[Clause]]:

@@ -70,3 +70,36 @@ French document. **Before any splitter ran**, I added one in its place, taken fr
 **PLU**, the planning regulation of Anglet, from France's national planning portal
 (`data.geopf.fr/annexes/gpu/documents/DU_64024/...`). It is French but not Moroccan. It is cut to its first 80 pages like any
 long document (as is IE, which has 180). The measures and marks are unchanged.
+
+## Results (1 December 2026): not kept
+
+The judgements ([layout_context_m54_judgements.json](../../benchmarks/layout_context_m54_judgements.json)) were committed
+before the keys were opened.
+
+| Held out document | Usable, before | Usable, with layout context |
+| --- | --- | --- |
+| IE (English) | 9/30 (30%) | 12/30 (40%) |
+| PLU (French) | 14/30 (47%) | 22/30 (73%) |
+
+| Mark | Needed | Result |
+| --- | --- | --- |
+| A. Usable after | 70% on each | **missed**: IE 40% (PLU 73%, met) |
+| B. Better | 20 points on each | **missed**: IE +10 (PLU +27, met) |
+| C. Nothing lost, by the word count | 97% | met: IE 100%, PLU 100%, AUTO 99.9%, CASA 100% |
+| D. All tests pass | all | **missed** |
+
+**Why D failed, and why it matters.** On a synthetic multi page document the layout model labelled the requirement line itself,
+near the top of each page, as a **page header**. Rule 2 deletes page header text, so all five requirements disappeared. The word
+count of mark C did not see this kind of loss, because it leaves out words the model itself called header or footer: **we let
+the model under test define what counted as lost.** The existing test caught it.
+
+**Decision.** By the rule set before the code, D missed means **not kept**. Missing A and B alone would not have removed it
+(it was no worse on either document). The code is removed; it can be run at commit `8842856`.
+
+**What still failed in the new splitter's entries** (26 unusable of 60): lines of contents pages (7 of IE's 18); labels read
+out of a diagram; lines that only introduce a list, and notes explaining an item, offered as requirements of their own; list
+items cut at the end of a line or page; and in PLU, items such as a bare use ("carrières") shown under their zone without the
+sentence that forbids it.
+
+**What we keep from this.** The gain on the French document is large enough to be worth another test. A change that goes further
+must (1) **never delete** text on a model's word alone, and (2) count lost text without asking the model being tested.
