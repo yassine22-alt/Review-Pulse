@@ -8,6 +8,7 @@ so an element never gets two tags.
 
 from __future__ import annotations
 
+import math
 import re
 
 import numpy as np
@@ -66,35 +67,78 @@ def _to_m(v: float, unit: str | None, col_max: float) -> float:
     return v / 1000
 
 
+SAME_DIRECTION_DEG = 4.0       # a table's cells are written in one direction
+
+
+def _turn_between(a: float, b: float) -> float:
+    return abs((a - b + 180) % 360 - 180)
+
+
+def _directions(angles: list[float]) -> list[float]:
+    """The directions text is written in, one for each group of nearly equal angles; upright first."""
+    out: list[float] = []
+    for a in sorted(angles, key=lambda a: _turn_between(a, 0)):
+        if all(_turn_between(a, d) > SAME_DIRECTION_DEG for d in out):
+            out.append(a)
+    return out
+
+
+def _in_frame(angle: float):
+    """A point of the sheet as seen by someone reading text written at ``angle``: x runs along the line, y up the page."""
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    return lambda p: (p[0] * c + p[1] * s, -p[0] * s + p[1] * c)
+
+
 def find_schedules(sheet: Sheet) -> tuple[list[dict], list[tuple]]:
-    """Return (schedules, table boxes)."""
-    texts = [t for t in sheet.texts if t.text.strip()]
+    """Return (schedules, table boxes). A table is looked for in each direction text is written in, so a table on a turned
+    page, or one drawn sideways, is read like an upright one."""
+    every = [t for t in sheet.texts if t.text.strip()]
+    schedules, boxes = [], []
+    used: set = set()
+    heading_angles = [t.rotation_deg % 360 for t in every if _header_field(t.text)]
+    for direction in _directions(heading_angles):
+        texts = [t for t in every if _turn_between(t.rotation_deg, direction) <= SAME_DIRECTION_DEG]
+        _tables_in_direction(texts, _in_frame(direction), used, schedules, boxes)
+    # the general table reader adds the door fire ratings the fixed pattern above cannot find (REVIEWPULSE_SHEET_TABLES=off: none)
+    from ..schedules.legacy import merge_door_fire
+
+    merge_door_fire(sheet, schedules)
+    # texts inside a table box belong to the table
+    for t in sheet.texts:
+        c = _centre(t)
+        if any(b[0] <= c[0] <= b[2] and b[1] <= c[1] <= b[3] for b in boxes):
+            t.prov.evidence["in_table"] = True
+    return schedules, boxes
+
+
+def _tables_in_direction(texts: list[TextItem], frame, used: set, schedules: list[dict], boxes: list[tuple]) -> None:
+    def at(t: TextItem):
+        return frame(_centre(t))
+
     heads = [(t, _header_field(t.text)) for t in texts]
     heads = [(t, f) for t, f in heads if f]
-    schedules, boxes = [], []
-    used = set()
     for t0, _f in heads:
         if t0.id in used:
             continue
         h = t0.height or (t0.bbox[3] - t0.bbox[1]) or 1.0
-        y0 = _centre(t0)[1]
-        hdr = [(t, f) for t, f in heads if abs(_centre(t)[1] - y0) <= 0.6 * h]
+        y0 = at(t0)[1]
+        hdr = [(t, f) for t, f in heads if abs(at(t)[1] - y0) <= 0.6 * h]
         fields = {f for _, f in hdr}
         if "tag" not in fields or len(fields) < 2:
             continue
         for t, _ in hdr:
             used.add(t.id)
-        cols = sorted(((_centre(t)[0], f, t) for t, f in hdr), key=lambda c: c[0])
+        cols = sorted(((at(t)[0], f, t) for t, f in hdr), key=lambda c: c[0])
         xs = [c[0] for c in cols]
         spacing = min(np.diff(xs)) if len(xs) > 1 else 10 * h
-        below = [t for t in texts if _centre(t)[1] < y0 - 0.6 * h and t.id not in used
-                 and xs[0] - spacing / 2 <= _centre(t)[0] <= xs[-1] + spacing / 2]
-        below.sort(key=lambda t: -_centre(t)[1])
+        below = [t for t in texts if at(t)[1] < y0 - 0.6 * h and t.id not in used
+                 and xs[0] - spacing / 2 <= at(t)[0] <= xs[-1] + spacing / 2]
+        below.sort(key=lambda t: -at(t)[1])
         rows_txt: list[list[TextItem]] = []
         last_y, pitch = y0, None
         for t in below:
-            y = _centre(t)[1]
-            if rows_txt and abs(y - _centre(rows_txt[-1][0])[1]) <= 0.6 * h:
+            y = at(t)[1]
+            if rows_txt and abs(y - at(rows_txt[-1][0])[1]) <= 0.6 * h:
                 rows_txt[-1].append(t)
                 continue
             gap = last_y - y
@@ -109,7 +153,7 @@ def find_schedules(sheet: Sheet) -> tuple[list[dict], list[tuple]]:
         for r in rows_txt:
             cells: dict[str, str] = {}
             for t in r:
-                i = int(np.argmin([abs(_centre(t)[0] - x) for x in xs]))
+                i = int(np.argmin([abs(at(t)[0] - x) for x in xs]))
                 cells[cols[i][1]] = (cells.get(cols[i][1], "") + " " + t.text).strip()
             tag = cells.get("tag")
             if not tag or not re.match(r"^[A-Za-z]{1,2}[ -]?\d{1,3}$", tag.strip()):
@@ -155,16 +199,6 @@ def find_schedules(sheet: Sheet) -> tuple[list[dict], list[tuple]]:
             "windows" if all(r["tag"].startswith(("F", "W", "V")) for r in out_rows) else "openings"
         schedules.append({"name": name, "rows": out_rows, "bbox": bx})
         boxes.append(bx)
-    # the general table reader adds the door fire ratings the fixed pattern above cannot find (REVIEWPULSE_SHEET_TABLES=off: none)
-    from ..schedules.legacy import merge_door_fire
-
-    merge_door_fire(sheet, schedules)
-    # texts inside a table box belong to the table
-    for t in sheet.texts:
-        c = _centre(t)
-        if any(b[0] <= c[0] <= b[2] and b[1] <= c[1] <= b[3] for b in boxes):
-            t.prov.evidence["in_table"] = True
-    return schedules, boxes
 
 
 def associate_tags(sheet: Sheet, elements: list[Element], mpu: float, scale_known: bool = True) -> list[str]:
