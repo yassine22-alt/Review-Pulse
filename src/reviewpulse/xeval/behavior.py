@@ -16,6 +16,24 @@ from .world import literal_pool, ratio_plans, sample_world
 OUTCOMES = ("SATISFIED", "VIOLATED", "NOT_APPLICABLE", "EXEMPT", "UNRESOLVED")
 
 
+def verdict_counts(pairs) -> dict:
+    """Separate definite wrong verdicts, uncertainty disagreements and execution errors."""
+    counts = Counter(pairs)
+    errors = sum(n for (a, b), n in counts.items() if a not in OUTCOMES or b not in OUTCOMES)
+    return {
+        "scenarios": sum(counts.values()),
+        "semantic_agreement": [sum(n for (a, b), n in counts.items() if a == b and a in OUTCOMES),
+                               sum(counts.values()) - errors],
+        "false_satisfaction": counts[("VIOLATED", "SATISFIED")],
+        "false_violation": counts[("SATISFIED", "VIOLATED")],
+        "uncertainty_disagreement": sum(n for (a, b), n in counts.items() if a in OUTCOMES and b in OUTCOMES
+                                        and ((a == "UNRESOLVED") != (b == "UNRESOLVED"))),
+        "evaluation_errors": errors,
+        "transitions": [{"reference": a, "candidate": b, "count": n}
+                        for (a, b), n in sorted(counts.items())],
+    }
+
+
 def canonical(program: Program) -> Program:
     """Round numeric literals so that 0.8 and 0.8000000000000002 are the same threshold."""
     data = program.model_dump()
@@ -52,11 +70,13 @@ def compare(reference: Program, candidate: Program, cat: dict, n_worlds: int = 3
     plans = ratio_plans(ref, cand)
     rng = random.Random(seed)
     kinds: Counter = Counter()
+    pairs = []
     agree = 0
     first_diff = None
     for _ in range(n_worlds):
         world = sample_world(rng, cat, pool, strings, plans)
         a, b = outcome(ref, world), outcome(cand, world)
+        pairs.append((a, b))
         if "ERROR" in (a, b):
             kinds["evaluation_error"] += 1
             first_diff = first_diff or {"reference": a, "candidate": b}
@@ -78,4 +98,5 @@ def compare(reference: Program, candidate: Program, cat: dict, n_worlds: int = 3
         "equivalent": agree == n_worlds,
         "kinds": dict(kinds),
         "first_diff": first_diff,
+        "verdict_counts": verdict_counts(pairs),
     }

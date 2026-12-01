@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import tempfile
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 
@@ -136,6 +138,79 @@ def check(store: Store, pid: str, job: Job | None = None) -> dict:
         job.progress(0.95, "preparing the viewer")
     write_view(run)
     return {"summary": summary, "rules": rules_summary(store, p)}
+
+
+def validate_calibration(store: Store, pid: str, reference: dict) -> None:
+    import math
+
+    if not reference["acknowledge"] or not reference["reviewer"].strip() or not reference["source"].strip():
+        raise ValueError("name the reviewer, cite the dimension and confirm the reference")
+    if (not math.isfinite(reference["metres"]) or reference["metres"] <= 0
+            or any(not math.isfinite(v) for point in reference["points"] for v in point)
+            or math.dist(*reference["points"]) <= 1e-8):
+        raise ValueError("choose two distinct endpoints and a positive known distance")
+    run = store.run_dir(pid)
+    if len(list(run.glob("sheet_*.json"))) != 1 or len(list(run.glob("building_*.json"))) != 1:
+        raise ValueError("scale review currently requires a single-sheet analysed drawing")
+
+
+def calibrate(store: Store, pid: str, reference: dict, job: Job) -> dict:
+    """Stage the existing rebuild before replacing measurements; preserve the old evidence."""
+    from . import interpret
+    from .store import replace
+
+    validate_calibration(store, pid, reference)
+    run = store.run_dir(pid)
+    sheet = next(run.glob("sheet_*.json"))
+    building = next(run.glob("building_*.json"))
+    old_sheet, old_building = sheet.read_bytes(), building.read_bytes()
+    old_plan = store.get(pid).plan
+    calibration = (*reference["points"][0], *reference["points"][1], reference["metres"])
+    job.progress(.1, "rebuilding measurements using the reviewed distance")
+    with tempfile.TemporaryDirectory(prefix="calibration-", dir=store.dir(pid)) as temporary:
+        staged = Path(temporary)
+        (staged / sheet.name).write_bytes(old_sheet)
+        pipeline.build(staged, calibrate=calibration, images=False)
+        replacement = staged / building.name
+        load(BuildingModel, replacement)  # Reject incomplete or malformed rebuild output.
+        if (store.get(pid).plan != old_plan or sheet.read_bytes() != old_sheet
+                or building.read_bytes() != old_building):
+            raise ValueError("the drawing changed during calibration; select the reference again")
+        history = store.dir(pid) / "calibration-history" / uuid.uuid4().hex
+        history.mkdir(parents=True)
+        outputs = (building.name, "triage.json", "view.json", "findings.json", "findings.csv",
+                   "interpreted_results.json", "report.pdf", "report.html")
+        for name in outputs:
+            path = run / name
+            if path.exists():
+                shutil.copyfile(path, history / name)
+        (history / "reference.json").write_text(json.dumps(reference, indent=2), encoding="utf-8")
+        # Create the published file in the run folder: moving a private tempfile
+        # preserves its restrictive Windows ACL and can block other project tools.
+        published = building.with_suffix(".json.tmp")
+        published.write_bytes(replacement.read_bytes())
+        replace(published, building)
+    project = store.get(pid)
+    project.inventory_reviewed = False
+    project.notes.pop("calibration_proposal", None)
+    project.notes["calibration"] = reference | {"at": now(), "history": str(history.relative_to(store.dir(pid)))}
+    store.save(project)
+    # The rebuilt geometry has not inherited the review of the old geometry.
+    (run / "triage.json").write_text(json.dumps({"confirmed": [], "rejected": [], "dismissed": {},
+        "log": [{"action": "calibrate", "reviewer": reference["reviewer"], "at": now()}]}), encoding="utf-8")
+    with interpret._lock(pid):
+        entries = interpret.load_results(store, pid)
+        for entry in entries.values():
+            entry.pop("preview", None)
+        if entries:
+            interpret._save(store, pid, entries)
+    for name in outputs[2:]:
+        (run / name).unlink(missing_ok=True)
+    job.progress(.85, "refreshing plan evidence")
+    if packs_for(store, project) or interpret.approved_programs(store, pid):
+        return {"calibration": reference, **check(store, pid, job)}
+    write_view(run)
+    return {"calibration": reference, "review_required": True, "rules_approved": 0}
 
 
 def draft(store: Store, pid: str, job: Job, llm_factory: Callable[[], object | None]) -> dict:
@@ -289,6 +364,26 @@ def write_view(run: Path) -> Path:
         png, w, h, to_px = _backdrop(model)
         (run / f"backdrop_{idx}.png").write_bytes(png)
         a, b, c, d, e, f = _affine(to_px)
+        determinant = a * e - b * d
+        inverse = ([e / determinant, -b / determinant, (b * f - e * c) / determinant,
+                    -d / determinant, a / determinant, (d * c - a * f) / determinant]
+                   if abs(determinant) > 1e-12 else None)
+        calibration_width, calibration_height = w, h
+        if model.sheet.mode == "raster":
+            # Use the source pixels, including dimension strings OCR may have missed.
+            # The prepared image has the same deskew and affine as the raster reader.
+            inverse = None
+            if Path(model.sheet.source_file).exists():
+                from PIL import Image
+
+                from ..ingest import raster_prep
+                from ..perception.raster.build import load_page
+
+                gray, dpi = load_page(model.sheet)
+                prepared = raster_prep.prepare(gray, dpi)
+                calibration_height, calibration_width = prepared.gray.shape
+                inverse = list(prepared.affine)
+                Image.fromarray(prepared.gray).save(run / f"calibration_{idx}.png")
         k = (abs(a * e - b * d)) ** 0.5           # sheet unit -> px
 
         def px(pt, a=a, b=b, c=c, d=d, e=e, f=f):
@@ -331,6 +426,8 @@ def write_view(run: Path) -> Path:
                        "subjects": fd.subject_ids, "deciding": ev.get("deciding_ids", [])})
         sheets.append({"index": idx, "id": model.sheet.id, "width": w, "height": h, "tier": model.tier,
                        "mode": model.sheet.mode, "sheet_type": model.sheet.sheet_type,
+                       "calibration_to_sheet": inverse,
+                       "calibration_width": calibration_width, "calibration_height": calibration_height,
                        "scale": {"method": model.sheet.scale.method,
                                  "metres_per_unit": model.sheet.scale.metres_per_unit,
                                  "confidence": model.sheet.scale.confidence},

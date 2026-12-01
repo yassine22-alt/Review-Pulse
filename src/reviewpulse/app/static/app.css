@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #f5f6f8; --surface: #ffffff; --surface-2: #f0f2f5; --fg: #17191c; --muted: #5d6470;
   --line: #e1e4e9; --accent: #2457d6; --accent-weak: #e8eefc; --focus: #2457d6;
   --fail: #c62828; --fail-weak: #fdecea; --warn: #b26a00; --warn-weak: #fff4e0;
@@ -8,6 +9,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: dark;
     --bg: #111317; --surface: #1a1d22; --surface-2: #22262c; --fg: #e8eaed; --muted: #9aa1ab;
     --line: #2d3239; --accent: #6b93ff; --accent-weak: #1f2a44; --focus: #6b93ff;
     --fail: #ff6b6b; --fail-weak: #3a1d1f; --warn: #f0a640; --warn-weak: #3a2c16;
@@ -63,8 +65,9 @@ main { max-width: 1480px; margin: 0 auto; padding: 24px 20px 48px; }
 .btn.ok { color: var(--pass); }
 .btn.sm { height: 28px; padding: 0 10px; font-size: 13px; }
 .btn[disabled] { opacity: .5; cursor: not-allowed; }
-input[type=text], select, textarea { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
+input:not([type]), input[type=text], input[type=number], input[type=search], input[type=email], select, textarea { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line);
   border-radius: 8px; padding: 7px 10px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 textarea { font-family: var(--mono); font-size: 12.5px; width: 100%; min-height: 220px; resize: vertical; }
 label.field { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 label.field input, label.field select { color: var(--fg); }

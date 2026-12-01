@@ -262,7 +262,8 @@ def compile_slots(frame: SlotDraft, context: ContextBundle, catalogue: dict) -> 
         raise SlotFailure("compile", "unreferenced slots could contain a dropped constraint")
     try:
         tree = compile_flat(frame, context.document)
-        tree["sources"] = [span.model_dump() for span in spans]
+        # Reports use the primary citation to attribute execution to an obligation.
+        tree["sources"] = [span.model_dump() for span in sorted(spans, key=lambda span: span.clause != context.target)]
         tree["fact_declarations"] = [declaration.model_dump() for declaration in declarations]
         tree["metadata_applicability"] = [condition.model_dump() for condition in metadata]
         program = Program.model_validate(tree)

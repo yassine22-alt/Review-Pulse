@@ -102,6 +102,47 @@ def test_lower_tier_measurements_are_untrusted_so_a_rule_cannot_fail_on_them():
     assert run_program(rule, to_inputs(fg), include_drafts=True)["outcome"] == "UNRESOLVED"
 
 
+@pytest.mark.parametrize("area,expected", [(9.0, "UNRESOLVED"), (.9, "VIOLATED")])
+def test_reviewed_members_can_fail_without_claiming_complete_inventory(area, expected):
+    model = handmade.build(tier="T2")
+    for room in model.rooms:
+        room.prov.evidence.update(membership_confirmed_by="Test reviewer", membership_confirmed_source="Synthetic entity review")
+    bathroom = next(r for r in model.rooms if r.type == "bathroom")
+    bathroom.prov.evidence["confirmed_by"] = "user"
+    bathroom.area_m2 = area
+    fg = from_building(model, complete=False)
+    assert fg.inventory["room"].trusted and not fg.inventory["room"].complete
+    rule = program(setop("forall", "rooms", binary("ge", fact("area_m2"), lit(1.2, "m2")),
+                         where=binary("eq", fact("room_type"), lit("bathroom"))))
+    assert run_program(rule, to_inputs(fg), include_drafts=True)["outcome"] == expected
+
+
+def test_partial_or_uncited_member_review_does_not_promote_a_collection():
+    model = handmade.build(tier="T2")
+    for room in model.rooms:
+        room.prov.evidence["membership_confirmed_by"] = "Test reviewer"
+    assert not from_building(model).inventory["room"].trusted
+    for room in model.rooms[:-1]:
+        room.prov.evidence["membership_confirmed_source"] = "Synthetic entity review"
+    assert not from_building(model).inventory["room"].trusted
+
+
+@pytest.mark.parametrize("width,expected", [(.7, "VIOLATED"), (1.1, "UNRESOLVED")])
+def test_reviewed_stair_membership_never_claims_complete_stair_detection(width, expected, monkeypatch):
+    from reviewpulse.schema import Element, Prov
+
+    # This is a reviewed measurement, not raw stair-detector feature output.
+    monkeypatch.setattr("reviewpulse.perception.stairs.calibrated", lambda _: None)
+    model = handmade.build(tier="T2")
+    model.elements.append(Element(id="reviewed_stair", cls="stair", geom=handmade.rect(0, 0, width, 2), prov=Prov(
+        source="user", stage="test", evidence={"width_m": width, "trusted": True,
+            "membership_confirmed_by": "Test reviewer", "membership_confirmed_source": "Synthetic stair review"})))
+    fg = from_building(model, complete=True)
+    assert fg.inventory["stair"].trusted and not fg.inventory["stair"].complete
+    rule = program(setop("forall", "stairs", binary("ge", fact("stair_width_m"), lit(.8, "m"))))
+    assert run_program(rule, to_inputs(fg), include_drafts=True)["outcome"] == expected
+
+
 @pytest.mark.parametrize("tier,unit,duplicate_height,expected", [
     ("T1", "cm", None, "VIOLATED"),
     ("T2", "cm", None, "UNRESOLVED"),

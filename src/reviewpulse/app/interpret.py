@@ -93,7 +93,16 @@ def _plan(store: Store, pid: str):
         raise ValueError("no floor plan was found in this upload (the sheets show: " + ", ".join(kinds).replace("_", " ") + ")")
     model = max(plans, key=lambda m: (any(e.a in ("EXIT", "EXTERIOR") or e.b in ("EXIT", "EXTERIOR") for e in m.edges),
                                       len(m.rooms)))
-    graph = from_building(model, complete=False)
+    from ..core.tiers import apply_confirmation
+    from ..pipeline import apply_rejection, load_triage
+
+    triage = load_triage(run)
+    rejected = set(triage.get("rejected", []))
+    apply_rejection(model, rejected)
+    confirmed = set(triage.get("confirmed", [])) - rejected
+    if confirmed:
+        apply_confirmation(model, confirmed)
+    graph = from_building(model, complete=store.get(pid).inventory_reviewed, part_of_set=len(plans) > 1)
     return graph, to_inputs(graph), to_graph(graph)
 
 
@@ -119,9 +128,13 @@ def interpret_clause(store: Store, pid: str, clause_id: str, llm_factory: Callab
 
         if getattr(client, "external", False) and not p.external_consent:
             client = None
+        if fallback is None and fallback_factory is not None:
+            alternative = fallback_factory()
+            if alternative is not None and not getattr(alternative, "external", False):
+                fallback = alternative
         catalogue = catalogue_from(inputs, graph)
-        out = assisted_draft(context, catalogue, client)
-        out.update(arm="assisted", model=getattr(client, "model", None), notes=[])
+        out = assisted_draft(context, catalogue, client, fallback)
+        out.update(arm="assisted", model=(out.get("numeric_proposal") or {}).get("model") or out.get("model") or getattr(client, "model", None), notes=[])
         if out["program"]:
             out["readback"] = plain(out["program"]["requirement"], catalogue["bindings"])
     else:

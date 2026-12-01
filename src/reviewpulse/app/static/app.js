@@ -128,7 +128,7 @@ function projectRow(p) {
   return `<a class="prow" href="#/p/${p.id}/${p.checked ? "results" : "setup"}">
     <div><b>${esc(p.name)}</b><div class="muted mono">${esc(p.plan || "no plan yet")}</div></div>
     <div class="muted">${esc(p.requirements || "no requirement document")}</div>
-    <div class="counts">${status}<span class="badge">${p.rules.total ?? 0} rules</span>${p.base_pack ? `<span class="badge">${esc(p.base_pack)}</span>` : ""}</div>
+    <div class="counts">${status}<span class="badge">${(p.rules.total ?? 0) + (p.rules.interpreted_approved || 0)} rules</span>${p.base_pack ? `<span class="badge">${esc(p.base_pack)}</span>` : ""}</div>
     <div class="muted">${fmtDate(p.updated)}</div></a>`;
 }
 
@@ -137,12 +137,14 @@ async function projectView(pid, tab) {
   const p = await api(`/api/projects/${pid}`);
   state.project = p;
   crumbs([p.name]);
+  const activeRules = (p.rules.total ?? 0) + (p.rules.interpreted_approved || 0);
   const nd = p.has_drafts ? (await api(`/api/projects/${pid}/drafts`)).filter((d) => d.rule && d.decision.state === "pending").length : 0;
   $("#view").innerHTML = `
     <div class="ptitle">
-      <div><h1>${esc(p.name)}</h1><div class="muted">${p.rules.total ?? 0} active rules${p.base_pack ? ` · base pack ${esc(p.base_pack)}` : ""}${p.rules.project ? ` · ${p.rules.project} approved from the requirements` : ""}</div></div>
-      <div class="row"><button class="btn primary" id="runcheck" ${p.plan ? "" : "disabled"}>Run check</button></div>
+      <div><h1>${esc(p.name)}</h1><div class="muted">${activeRules} active rules${p.base_pack ? ` · base pack ${esc(p.base_pack)}` : ""} · ${p.rules.interpreted_approved || 0} approved uploaded clauses</div></div>
+      <div class="row"><button class="btn primary" id="runcheck" ${p.plan && (!p.analysed || activeRules) ? "" : "disabled"} title="${p.analysed && !activeRules ? "Approve a rule in Requirements before running a check" : "Run approved rules against the plan"}">Run check</button></div>
     </div>
+    ${p.requirements && !activeRules ? `<p class="notice">Your document is uploaded, but no executable rule has been approved. In <a href="#/p/${pid}/requirements">Requirements</a>, resolve missing meaning, save a valid draft, then approve it. AI suggestions and scale calibration do not activate rules.</p>` : ""}
     <nav class="tabs">
       <a href="#/p/${pid}/setup" class="${tab === "setup" ? "on" : ""}">Inputs</a>
       <a href="#/p/${pid}/requirements" class="${tab === "requirements" ? "on" : ""}">Requirements</a>
@@ -193,6 +195,7 @@ async function setupTab(pid) {
         ${health.llm.available ? "" : `<p class="notice" style="margin-top:12px">No drafting provider is available. Clauses can still be reviewed and formalized by a reviewer; no local model is required.</p>`}
       </div>
     </div>
+    <div id="scale-review"></div>
     <div class="card pad" style="margin-top:16px">
       <h2>3 · Settings</h2>
       <div class="row">
@@ -223,6 +226,90 @@ async function setupTab(pid) {
     try { watchJob(pid, await api(`/api/projects/${pid}/assisted/interpret`, { method: "POST" }), () => route()); } catch (e) { toast(e.message, true); }
   });
   for (const j of p.active_jobs) { renderJob(j); watchJob(pid, j, () => route()); }
+  if (p.analysed) await calibrationReview(pid, p);
+}
+
+async function calibrationReview(pid, p) {
+  const host = $("#scale-review");
+  if (!host) return;
+  let view;
+  try { view = await api(`/api/projects/${pid}/view`); }
+  catch (_) { host.textContent = "Scale review is available after the drawing has been analysed."; return; }
+  if (!host.isConnected) return;
+  const sheet = view.sheets.length === 1 ? view.sheets[0] : null;
+  if (!sheet || !sheet.calibration_to_sheet) {
+    host.innerHTML = `<p class="muted">Scale review currently supports an analysed single-sheet drawing.</p>`;
+    return;
+  }
+  const previous = p.notes?.calibration || p.notes?.calibration_proposal;
+  const proposed = !p.notes?.calibration && p.notes?.calibration_proposal;
+  const scaleSource = {user: "reviewed reference", dxf_units: "declared drawing units",
+    dimension_consensus: "matched dimensions", scale_bar: "drawing scale bar",
+    symbol_prior: "estimated", title_block: "drawing scale note", none: "unknown"}[sheet.scale.method] || "unconfirmed";
+  const matrix = sheet.calibration_to_sheet;
+  const width = sheet.calibration_width, height = sheet.calibration_height;
+  const [a, b, c, d, e, f] = matrix, determinant = a * e - b * d;
+  let points = previous?.points?.map(([x, y]) => [
+    (e * (x - c) - b * (y - f)) / determinant,
+    (a * (y - f) - d * (x - c)) / determinant]) || [];
+  host.innerHTML = `<div class="card pad" style="margin-top:16px">
+    <h2>Review drawing scale</h2>
+    <p class="muted">Current scale source: ${esc(scaleSource)}. Click the two endpoints of a dimension written on the drawing, then enter its known distance. Do not use an assumed door or wall size.</p>
+    ${proposed ? '<p class="notice">The marked reference is an assistant proposal. Check the endpoints and written dimension before applying it.</p>' : ''}
+    <div style="position:relative;max-width:900px;cursor:crosshair" id="scale-drawing">
+      <img alt="Drawing for selecting the scale reference endpoints" src="/api/projects/${pid}/sheets/${sheet.index}/calibration.png?v=${encodeURIComponent(p.updated)}" style="display:block;width:100%;height:auto">
+      <svg id="scale-marks" viewBox="0 0 ${width} ${height}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
+    </div>
+    <p id="scale-points" class="muted"></p>
+    <div class="row">
+      <label class="field">Known distance<input id="scale-length" type="number" min="0" step="any" value="${previous ? esc(previous.metres) : ""}"></label>
+      <label class="field">Unit<select id="scale-unit"><option value="1">metres</option><option value="0.01">centimetres</option><option value="0.001">millimetres</option><option value="0.3048">feet + inches</option></select></label>
+      <label class="field" id="scale-inch-field" style="display:none">Extra inches<input id="scale-inches" type="number" min="0" max="11.999" step="any" value="0"></label>
+    </div>
+    <label class="field">Where is the dimension written?<input id="scale-source" value="${esc(previous?.source || "")}" placeholder="For example: bottom dimension line, left segment"></label>
+    <label class="field">Reviewer<input id="scale-reviewer" value="${esc(p.curator || previous?.reviewer || "")}"></label>
+    <label><input type="checkbox" id="scale-confirm"> I checked the written dimension and both marked endpoints.</label>
+    <p class="muted">Rebuilding resets plan review: confirmed and rejected detections, dismissed findings, and inventory confirmation. It does not approve rules or verify inferred room boundaries. Previous measurements and findings are kept in the project history.</p>
+    <button class="btn" id="scale-apply">Apply scale and rebuild measurements</button>
+    <div data-job-kind="calibrate"></div>
+  </div>`;
+  const draw = () => {
+    $("#scale-marks").innerHTML = (points.length === 2 ? `<line x1="${points[0][0]}" y1="${points[0][1]}" x2="${points[1][0]}" y2="${points[1][1]}" stroke="#d32020" stroke-width="2"/>` : "") +
+      points.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" fill="#d32020" stroke="white"/><text x="${x + 8}" y="${y - 8}" fill="#d32020" font-size="16">${i + 1}</text>`).join("");
+    $("#scale-points").textContent = points.length === 2 ? "Two endpoints selected. Click again to choose a new reference." : `Select endpoint ${points.length + 1} on the drawing.`;
+    $("#scale-apply").disabled = points.length !== 2 || p.active_jobs.length > 0;
+  };
+  $("#scale-drawing").addEventListener("click", event => {
+    const box = $("#scale-drawing img").getBoundingClientRect();
+    if (points.length === 2) points = [];
+    points.push([(event.clientX - box.left) * width / box.width,
+                 (event.clientY - box.top) * height / box.height]);
+    $("#scale-confirm").checked = false;
+    draw();
+  });
+  $("#scale-unit").addEventListener("change", () => {
+    $("#scale-inch-field").style.display = $("#scale-unit").value === "0.3048" ? "" : "none";
+    $("#scale-confirm").checked = false;
+  });
+  for (const id of ["scale-length", "scale-inches", "scale-source", "scale-reviewer"]) {
+    $("#" + id).addEventListener("input", () => { $("#scale-confirm").checked = false; });
+  }
+  $("#scale-apply").addEventListener("click", async () => {
+    const factor = Number($("#scale-unit").value), length = Number($("#scale-length").value);
+    const inches = factor === .3048 ? Number($("#scale-inches").value) : 0;
+    const metres = length * factor + inches * .0254;
+    const source = $("#scale-source").value.trim(), reviewer = $("#scale-reviewer").value.trim();
+    if (!(metres > 0) || length < 0 || inches < 0 || inches >= 12 || !Number.isFinite(metres) || !source || !reviewer || !$("#scale-confirm").checked) {
+      toast("Enter the written distance, its source and reviewer, then confirm both endpoints.", true); return;
+    }
+    try {
+      const job = await api(`/api/projects/${pid}/calibration`, {method: "POST", json: {
+        points: points.map(([x, y]) => [a*x + b*y + c, d*x + e*y + f]), metres, source, reviewer, acknowledge: true}});
+      $("#scale-apply").disabled = true;
+      watchJob(pid, job, () => route());
+    } catch (error) { toast(error.message, true); draw(); }
+  });
+  draw();
 }
 
 function renderSteps(p) {
@@ -547,7 +634,7 @@ function assistedEditor(c, r) {
     · ${esc(r.scope?.family || "review required")}</p>
     <p class="muted">Start the timer before reading/editing. Pause during interruptions.
     Saving validates the rule; approval is a separate source-meaning confirmation.</p>
-    <label>Reviewer <input data-r="reviewer" value="${esc(localStorage.getItem("rp_reviewer") || "")}"></label>
+    <label>Reviewer name <input data-r="reviewer" placeholder="Your name" value="${esc(localStorage.getItem("rp_reviewer") || "")}"></label>
     <button class="btn sm" data-r="start">Start timed review</button>
     <div data-r="work" class="hide"><span data-r="timer">Timer running</span>
       <button class="btn sm" data-r="pause">Pause</button><div data-r="fields"></div>
@@ -566,7 +653,7 @@ function assistedEditor(c, r) {
 function wireAssisted(pid, box) {
   const field = (name) => $(`[data-r="${name}"]`, box);
   const endpoint = (part) => `/api/projects/${pid}/assisted/${part}`;
-  let session = null, paused = false, events = 0;
+  let session = null, paused = false, events = 0, numericReview = null;
   const reviewer = () => field("reviewer").value.trim();
   field("start").addEventListener("click", async () => {
     if (!reviewer()) { toast("Enter your reviewer name", true); return; }
@@ -577,6 +664,42 @@ function wireAssisted(pid, box) {
       field("text").value = session.before ? JSON.stringify(session.before, null, 2) : "";
       field("advanced").open = !session.before;
       field("schema").textContent = JSON.stringify({source:session.context, catalogue:session.catalogue, schema:session.editor_schema}, null, 2);
+      numericReview = session.numeric_review;
+      if (numericReview) {
+        field("advanced").open = false;
+        const cat = session.catalogue, subjects = [];
+        if (cat.building.length) subjects.push({label:cat.whole, value:{owner:cat.whole}});
+        for (const [owner, collection] of Object.entries(cat.collections)) {
+          subjects.push({label:`Every member of ${owner}`, value:{owner}});
+          for (const [fact, values] of Object.entries(cat.kinds || {})) {
+            if (!collection.facts.includes(fact)) continue;
+            for (const value of values) subjects.push({label:`${owner}: ${value}`,
+              value:{owner, category_fact:fact, categories:[value]}});
+          }
+        }
+        const operators = {ge:"At least",le:"At most",gt:"Greater than",lt:"Less than",eq:"Exactly",ne:"Not equal to"};
+        const proposal = numericReview.proposal, suggested = proposal?.selections;
+        field("fields").innerHTML = `<p>Quantities and units stay tied to the source. Confirm the applicable subjects and each missing comparison. Saving creates a draft, not an approval.</p>
+          ${proposal ? `<p><b>Unverified suggestions from ${esc(proposal.model)}</b>: ${esc(proposal.explanation || proposal.error || "Source review required")}</p>` : ""}
+          ${suggested ? `<label><input type="checkbox" data-numeric="confirm"> I checked the AI suggestions against the source and corrected any mistakes.</label>` : ""}
+          <label><input type="checkbox" data-numeric="use" checked> Use these numeric review fields</label>
+          <label>Applies to (choose one scope, or Ctrl/Cmd-select categories from the same collection)
+            <select data-numeric="subject" multiple size="5"><option value="">Choose the source's scope</option>${subjects.map(s => {
+              const selected = suggested?.subject && s.value.owner === suggested.subject.owner && s.value.category_fact &&
+                s.value.category_fact === suggested.subject.category_fact && s.value.categories.every(v => suggested.subject.categories.includes(v));
+              return `<option value="${esc(JSON.stringify(s.value))}" ${selected ? "selected" : ""}>${esc(s.label)}</option>`;
+            }).join("")}</select></label>` +
+          numericReview.frame.measurements.map((m, i) => {
+            const candidates = numericReview.headers.find(h => h.measurement === m.id)?.candidates || [];
+            const proposed = suggested?.choices.find(c => c.measurement === m.id);
+            const comparison = m.operator || proposed?.operator;
+            return `<div class="card pad"><b>${esc(m.quote)} (${esc(m.unit)})</b>
+              <label>Measured property <select data-numeric-fact="${i}"><option value="">Choose a matching property</option>${candidates.map(c => `<option value="${esc(c.name)}" ${c.name === proposed?.fact ? "selected" : ""}>${esc(c.definition || c.name)}</option>`).join("")}</select></label>
+              <label>Comparison ${m.operator ? "(from source)" : proposed && operators[comparison] ? "(AI suggestion — confirm)" : "— confirmation needed"}
+                <select data-numeric-op="${i}" ${m.operator ? "disabled" : ""}><option value="">Choose after checking the source</option>${Object.entries(operators).map(([op,label]) => `<option value="${op}" ${op === comparison ? "selected" : ""}>${label}</option>`).join("")}</select></label></div>`;
+          }).join("");
+        $$('select, input',field("fields")).forEach(input => input.addEventListener("change",()=>{events++;}));
+      }
       if (session.before) {
         const frame = session.before;
         const edits = [];
@@ -609,11 +732,31 @@ function wireAssisted(pid, box) {
       field("timer").textContent=paused ? "Timer paused" : "Timer running";
       field("text").disabled=paused; field("save").disabled=paused;
       $$("[data-edit]",box).forEach(input=>{input.disabled=paused;});
+      $$('[data-numeric], [data-numeric-fact], [data-numeric-op]',box).forEach(input => {
+        const index = input.getAttribute("data-numeric-op");
+        input.disabled = paused || (index !== null && Boolean(numericReview.frame.measurements[+index].operator));
+      });
     } catch(e) {toast(e.message,true);}
   });
   field("save").addEventListener("click",async()=>{
     try {
-      const result=await api(endpoint("session/save"),{method:"POST",json:{session_id:session.id,text:field("text").value,input_events:events}});
+      let numeric = null;
+      if (numericReview && $('[data-numeric="use"]',box).checked) {
+        const confirmation = $('[data-numeric="confirm"]',box);
+        if (confirmation && !confirmation.checked) throw new Error("Check the AI suggestions against the source before saving.");
+        const subjects = $$('[data-numeric="subject"] option:checked',box).map(option => option.value).filter(Boolean).map(value => JSON.parse(value));
+        if (!subjects.length) throw new Error("Choose which subjects the source requirement applies to.");
+        const subject = {...subjects[0]};
+        if (subjects.length > 1) {
+          if (subjects.some(s => s.owner !== subject.owner || !s.category_fact || s.category_fact !== subject.category_fact))
+            throw new Error("Combine only categories of the same property and collection.");
+          subject.categories = [...new Set(subjects.flatMap(s => s.categories))];
+        }
+        numeric = {subject, confirm_proposal:Boolean(confirmation?.checked), choices:numericReview.frame.measurements.map((m,i) => ({
+          measurement:m.id, fact:$(`[data-numeric-fact="${i}"]`,box).value,
+          operator:$(`[data-numeric-op="${i}"]`,box).value}))};
+      }
+      const result=await api(endpoint("session/save"),{method:"POST",json:{session_id:session.id,text:field("text").value,input_events:events,numeric}});
       field("feedback").textContent=result.saved ? `Saved after ${result.session.elapsed_seconds.toFixed(1)} seconds. Approval is still required.` : `Needs correction: ${result.reason}`;
       if(result.saved) {toast("Validated draft saved; approve after checking source meaning"); refreshReq(pid);}
     } catch(e) {toast(e.message,true);}
@@ -654,10 +797,10 @@ async function resultsTab(pid) {
         <div class="card flist" id="flist"></div>
         <div class="downloads">
           <a class="btn sm" href="/api/projects/${pid}/coverage.html" target="_blank" rel="noopener">Coverage report</a>
-          <a class="btn sm" href="/api/projects/${pid}/files/report.pdf" target="_blank">Annotated PDF</a>
+          ${p.checked ? `<a class="btn sm" href="/api/projects/${pid}/files/report.pdf" target="_blank">Annotated PDF</a>
           <a class="btn sm" href="/api/projects/${pid}/files/report.html" target="_blank">HTML report</a>
           <a class="btn sm" href="/api/projects/${pid}/files/findings.csv">CSV</a>
-          <a class="btn sm" href="/api/projects/${pid}/files/findings.json">JSON</a>
+          <a class="btn sm" href="/api/projects/${pid}/files/findings.json">JSON</a>` : ""}
         </div>
       </aside>
     </div>`;
@@ -672,12 +815,15 @@ async function resultsTab(pid) {
 
 async function coverageLine(pid) {
   try {
-    const { summary: s } = await api(`/api/projects/${pid}/coverage`);
+    const { summary: s, document } = await api(`/api/projects/${pid}/coverage`);
     const c = s.counts || {};
     const other = (c.not_checked || 0) + (c.not_read || 0) + (c.not_run || 0) + (c.awaiting_approval || 0) + (c.rejected || 0);
     const box = $("#covline");
     if (!box) return;
-    box.textContent = `${s.decided} of ${s.clauses} clauses decided on this plan · ${c.violated || 0} violated · ${c.satisfied || 0} satisfied · ${c.undecided || 0} could not be decided · ${other} not checked`;
+    const otherFindings = (state.results?.findings || []).filter(f => !f.evidence?.interpreted).length;
+    box.textContent = `Uploaded document ${document}: ${s.approved} clauses approved · ${s.executed} of ${s.clauses} executed · ${s.decided} decided · ${c.violated || 0} violated · ${c.satisfied || 0} satisfied · ${c.undecided || 0} unresolved · ${other} not checked. ` +
+      (s.executed === 0 ? "No uploaded requirements have been checked against the plan. " : "") +
+      `${otherFindings} separate findings from ${state.project.base_pack ? `the selected ${state.project.base_pack} pack / other rules` : "other rules"}.`;
     box.classList.remove("hide");
   } catch { /* no coverage yet: keep the line hidden */ }
 }
@@ -726,7 +872,10 @@ function renderFindings() {
       <div class="fact">${f.verdict !== "PASS" ? (dism ? `<button class="btn sm" data-act="restore">Restore</button>` : `<button class="btn sm" data-act="dismiss">Dismiss…</button>`) : ""}
         ${f.subject_ids.length ? `<button class="btn sm ok" data-act="confirm">Confirm elements</button>` : ""}</div>
     </article>`;
-  }).join("") : `<div class="empty">No findings match the filters.</div>`;
+  }).join("") : `<div class="empty">${!state.project.checked
+    ? "No compliance check has completed. Approve a rule in Requirements, then run the check."
+    : R.findings.length ? "No findings match the filters."
+    : "No findings were produced. See Coverage for executed and unresolved clauses."}</div>`;
   for (const card of $$(".fcard")) {
     card.addEventListener("click", (e) => {
       if (e.target.closest("[data-act]")) return;
@@ -962,13 +1111,13 @@ function elementPopover(e, ev) {
   for (const b of $$("[data-t]", pop)) b.addEventListener("click", () => { closePop(); triage({ [b.dataset.t]: [e.id], recheck: true }); });
 }
 
-/* A hosted model is offered only when the server has one configured; the reviewer decides per project. */
+/* Hosted help may be primary or fallback; consent names the external provider. */
 function hostedBox(p) {
-  const h = state.health && state.health.hosted;
-  if (!h || !h.available) return "";
+  const h = state.health && (state.health.llm?.external ? state.health.llm : state.health.hosted);
+  if (!h || !h.available || !h.external) return "";
   return `<div class="card pad">
     <label><input type="checkbox" id="hostedconsent" ${p.external_consent ? "checked" : ""}>
-      <b>Allow hosted help for clauses the local model cannot read</b></label>
+      <b>Allow hosted drafting help for regulation text</b></label>
     <p class="muted">Only the clause text and the names of the facts this plan provides are sent to <b>${esc(h.provider)}</b> (${esc(h.model)}). Never the plan or the drawing, and the document's file name is replaced by the word "document". The answer goes through the same checks and needs the same approval.</p>
     ${h.data_note ? `<p class="muted">${esc(h.data_note)} Read the provider's current terms before allowing a confidential document.</p>` : ""}
   </div>`;

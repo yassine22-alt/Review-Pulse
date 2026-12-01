@@ -8,9 +8,11 @@ import uuid
 from datetime import UTC, datetime
 from statistics import median
 
+from ..interpreter.assisted import classify_scope, compile_assisted
 from ..interpreter.checked import catalogue_from
 from ..interpreter.schema import Program
 from ..interpreter.structured import SlotDraft, compile_slots, slot_schema, slots_from_program
+from ..interpreter.table_rows import fact_request
 from . import interpret
 from .store import replace
 
@@ -59,9 +61,15 @@ def start(store, pid, clause, reviewer, actor_type="human"):
         sessions = _load(store, pid)
         sessions[session["id"]] = session
         _save(store, pid, sessions)
-        _, inputs, _ = interpret._plan(store, pid)
-        catalogue = catalogue_from(inputs, None)
-        return session | {"catalogue": catalogue, "editor_schema": slot_schema(catalogue, context), "context": context.model_dump(mode="json")}
+        facts, inputs, _ = interpret._plan(store, pid)
+        catalogue = catalogue_from(inputs, facts)
+        scope = classify_scope(context, catalogue)
+        numeric = None
+        if not program and scope.get("reviewable"):
+            _, menu, _ = fact_request(scope["frame"], catalogue)
+            numeric = {"frame": scope["frame"], "headers": menu["headers"], "proposal": entry.get("numeric_proposal")}
+        return session | {"catalogue": catalogue, "editor_schema": slot_schema(catalogue, context),
+                          "context": context.model_dump(mode="json"), "numeric_review": numeric}
 
 
 def _tick(session):
@@ -82,7 +90,7 @@ def pause(store, pid, session_id, paused):
         return session
 
 
-def save(store, pid, session_id, text, input_events):
+def save(store, pid, session_id, text, input_events, numeric=None):
     with interpret._lock(pid):
         sessions = _load(store, pid)
         session = sessions[session_id]
@@ -97,10 +105,20 @@ def save(store, pid, session_id, text, input_events):
             raise ValueError("source or draft changed; start a new session")
         _tick(session)
         attempt = {"text": text, "elapsed_seconds": session["elapsed_seconds"], "input_events": input_events}
+        if numeric is not None:
+            attempt["numeric_decisions"] = numeric
         try:
-            slots = SlotDraft.model_validate_json(text)
-            _, inputs, graph = interpret._plan(store, pid)
-            program = compile_slots(slots, context, catalogue_from(inputs, None))
+            facts, inputs, graph = interpret._plan(store, pid)
+            catalogue = catalogue_from(inputs, facts)
+            if numeric is None:
+                slots = SlotDraft.model_validate_json(text)
+                program = compile_slots(slots, context, catalogue)
+            else:
+                if entry.get("numeric_proposal", {}).get("selections") and numeric.get("confirm_proposal") is not True:
+                    raise ValueError("confirm the AI suggestions against the source before saving")
+                program, raw_slots = compile_assisted(classify_scope(context, catalogue), numeric,
+                                                      context, catalogue, reviewed=True)
+                slots = SlotDraft.model_validate(raw_slots)
         except ValueError as error:
             attempt.update(status="VALIDATION_REJECTED", reason=str(error))
             session["attempts"].append(attempt)
@@ -138,10 +156,10 @@ def approve(store, pid, clause, reviewer, acknowledge):
         if not matching:
             raise ValueError("complete and save a timed review of this draft before approval")
         context = interpret._context(store, pid, clause)
-        _, inputs, _ = interpret._plan(store, pid)
+        facts, inputs, _ = interpret._plan(store, pid)
         subject = entry.get("slots", {}).get("subject") or next(c.text for c in context.clauses if c.id == clause)
         slots = slots_from_program(Program.model_validate(entry["program"]), subject)
-        program = compile_slots(SlotDraft.model_validate(slots), context, catalogue_from(inputs, None))
+        program = compile_slots(SlotDraft.model_validate(slots), context, catalogue_from(inputs, facts))
         if program.unresolved or context.missing:
             raise ValueError("resolve interpretation/context dependencies before approval")
         entry.update(approved_program=program.model_copy(update={"status":"approved", "approved_by":reviewer.strip(),

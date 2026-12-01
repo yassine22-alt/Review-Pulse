@@ -1,0 +1,134 @@
+{
+  "classification": "KNOWN_SEMANTIC_FAILURE",
+  "approved": false,
+  "case": "M03",
+  "origin": {
+    "artifact": "M03-revised-output.json",
+    "artifact_sha256": "56bbc727ddce931f6b8b50f311b598ffe7e6558d26e460eb4f205e7f833310a2",
+    "model": "openai/gpt-oss-120b",
+    "slots_sha256": "0b12e526ffccbb0e014b8af85fd5af1ddfe50328e268568b7d8cd3ddeae05f89"
+  },
+  "failure": "Exact count of two qualifying members rejects a valid choice among three; it also loses decisive results with incomplete inventories.",
+  "slots": {
+    "id": "obligation_M03",
+    "title": "Ground floor travel distance limit based on number of exits",
+    "subject": "Rez-de-chaussée : 50 m si choix entre 2 sorties ; 30 m s’il existe une seule sortie.",
+    "nodes": [
+      {
+        "id": "n0",
+        "op": "literal",
+        "value": true
+      },
+      {
+        "id": "n1",
+        "op": "fact",
+        "entity": "$e",
+        "name": "eligible"
+      },
+      {
+        "id": "n2",
+        "op": "eq",
+        "left": "n1",
+        "right": "n0"
+      },
+      {
+        "id": "n3",
+        "op": "count",
+        "collection": "exits",
+        "variable": "$e",
+        "where": "n2"
+      },
+      {
+        "id": "n4",
+        "op": "literal",
+        "value": 2,
+        "unit": "count"
+      },
+      {
+        "id": "n5",
+        "op": "eq",
+        "left": "n3",
+        "right": "n4"
+      },
+      {
+        "id": "n6",
+        "op": "literal",
+        "value": 50,
+        "unit": "m"
+      },
+      {
+        "id": "n7",
+        "op": "fact",
+        "entity": "building",
+        "name": "travel"
+      },
+      {
+        "id": "n8",
+        "op": "le",
+        "left": "n7",
+        "right": "n6"
+      },
+      {
+        "id": "n9",
+        "op": "all",
+        "args": [
+          "n5",
+          "n8"
+        ]
+      },
+      {
+        "id": "n10",
+        "op": "literal",
+        "value": 1,
+        "unit": "count"
+      },
+      {
+        "id": "n11",
+        "op": "eq",
+        "left": "n3",
+        "right": "n10"
+      },
+      {
+        "id": "n12",
+        "op": "literal",
+        "value": 30,
+        "unit": "m"
+      },
+      {
+        "id": "n13",
+        "op": "le",
+        "left": "n7",
+        "right": "n12"
+      },
+      {
+        "id": "n14",
+        "op": "all",
+        "args": [
+          "n11",
+          "n13"
+        ]
+      },
+      {
+        "id": "n15",
+        "op": "any",
+        "args": [
+          "n9",
+          "n14"
+        ]
+      }
+    ],
+    "requirement": "n15",
+    "applicability": null,
+    "exemption": null,
+    "sources": [
+      {
+        "clause": "M03",
+        "quote": "Rez-de-chaussée : 50 m si choix entre 2 sorties ; 30 m s’il existe une seule sortie."
+      }
+    ],
+    "unresolved": [],
+    "evidence_requests": [],
+    "fact_declarations": [],
+    "metadata_applicability": []
+  }
+}

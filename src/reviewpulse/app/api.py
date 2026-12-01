@@ -10,7 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FiniteFloat
 
 from ..interpreter.api import interpreter_router
 from . import interpret as interpretation
@@ -33,8 +33,9 @@ class ReviewSession(BaseModel):
 
 class ReviewSave(BaseModel):
     session_id: str
-    text: str = Field(max_length=200000)
+    text: str = Field(default="", max_length=200000)
     input_events: int = Field(default=0, ge=0)
+    numeric: dict | None = None
 
 
 class ReviewPause(BaseModel):
@@ -88,6 +89,14 @@ class Triage(BaseModel):
     dismiss: list[str] = []          # "<finding_id>:<reason>"
     restore: list[str] = []
     recheck: bool = True
+
+
+class Calibration(BaseModel):
+    points: tuple[tuple[FiniteFloat, FiniteFloat], tuple[FiniteFloat, FiniteFloat]]
+    metres: FiniteFloat = Field(gt=0)
+    source: str = Field(min_length=1, max_length=2000)
+    reviewer: str = Field(min_length=1, max_length=200)
+    acknowledge: bool = False
 
 
 def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | None] | None = None,
@@ -192,6 +201,15 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
         store.delete(pid)
 
     # -- uploads and jobs -------------------------------------------------------
+
+    @app.post("/api/projects/{pid}/calibration", status_code=202)
+    def calibrate(pid: str, body: Calibration):
+        project(pid)
+        try:
+            service.validate_calibration(store, pid, body.model_dump())
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from None
+        return jobs.submit(pid, "calibrate", lambda job: service.calibrate(store, pid, body.model_dump(), job))
     @app.post("/api/projects/{pid}/plan", status_code=202)
     async def upload_plan(pid: str, file: UploadFile = File(...)):
         p = project(pid)
@@ -234,6 +252,8 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
             raise HTTPException(400, "upload a plan first")
         if not (store.run_dir(pid) / "view.json").exists():
             return jobs.submit(pid, "analyse", lambda job: service.analyse(store, pid, job))
+        if not service.packs_for(store, p) and not interpretation.approved_programs(store, pid):
+            raise HTTPException(409, "No active rules: resolve and approve a rule in Requirements before running the check.")
         return jobs.submit(pid, "check", lambda job: service.check(store, pid, job))
 
     @app.get("/api/projects/{pid}/jobs")
@@ -302,14 +322,14 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
     def assisted_one(pid: str, clause_id: str):
         project(pid)
         try:
-            return interpretation.interpret_clause(store, pid, clause_id, llm, assisted=True)
+            return interpretation.interpret_clause(store, pid, clause_id, llm, fallback, assisted=True)
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
 
     @app.post("/api/projects/{pid}/assisted/interpret", status_code=202)
     def assisted_all(pid: str):
         project(pid)
-        return jobs.submit(pid, "interpret", lambda job: interpretation.interpret_all(store, pid, job, llm, assisted=True))
+        return jobs.submit(pid, "interpret", lambda job: interpretation.interpret_all(store, pid, job, llm, fallback, assisted=True))
 
     def review_action(pid, operation, *args):
         project(pid)
@@ -331,7 +351,7 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
     @app.post("/api/projects/{pid}/assisted/session/save")
     def assisted_save(pid: str, body: ReviewSave):
         from .assisted_review import save
-        return review_action(pid, save, body.session_id, body.text, body.input_events)
+        return review_action(pid, save, body.session_id, body.text, body.input_events, body.numeric)
 
     @app.post("/api/projects/{pid}/assisted/approve")
     def assisted_approve(pid: str, body: Decision):
@@ -419,6 +439,16 @@ def create_app(data_dir: str | Path = "data/app", llm: Callable[[], object | Non
         f = store.run_dir(pid) / f"backdrop_{index}.png"
         if not f.exists():
             raise HTTPException(404, "no such sheet")
+        return FileResponse(f, media_type="image/png")
+
+    @app.get("/api/projects/{pid}/sheets/{index}/calibration.png")
+    def calibration_image(pid: str, index: int):
+        project(pid)
+        f = store.run_dir(pid) / f"calibration_{index}.png"
+        if not f.exists():
+            f = store.run_dir(pid) / f"backdrop_{index}.png"
+        if not f.exists():
+            raise HTTPException(404, "no source image for scale review")
         return FileResponse(f, media_type="image/png")
 
     @app.post("/api/projects/{pid}/triage")

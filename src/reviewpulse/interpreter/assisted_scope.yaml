@@ -1,8 +1,43 @@
 # Linguistic function cues only. Entity and fact meanings come from the catalogue.
 conditions: [if, when, where, unless, except, provided that, si, lorsque, quand, sauf, toutefois, en présence, en fonction]
 connectives: [and, or, et, ou, soit]
-relations: [between, through, from, towards, connects, connected, relie, relient, aboutir, débouché, vers, entre, raccordement, changement de direction]
+relations: [between, through, from, towards, connects, connected, link, links, relie, relient, aboutir, débouché, vers, entre, raccordement, changement de direction]
 references: [tableau, table, article, section, defined above, ci avant, précitées, ces, celles]
 ratio_connectors: [sur, par, per, out of, in]
+conjunctions: [and, et, with, avec]
+# Grammatical bridges between a comparison and its quantity, never a whole clause.
+comparison_bridges:
+  - '(?:(?:a|an|the)\s+)?(?:dimension|width|height|depth|length)\s+of\s*$'
+  - '(?:une?\s+)?(?:dimension|largeur|hauteur|profondeur|longueur)\s+de\s*$'
 universal: [every, each, all, chaque, tous, toutes, les]
 scope_markers: [in, dans, pour, au niveau, according to, selon]
+# List introductions may supply comparison context, but still require review.
+numeric_introductions:
+  ge: '^\s*minimum\s+(?!.*\b(?:minimum|maximum|exactly|for|only)\b)[\w\s,-]+\s+(?:shall be|are)\s+as follows\s*:\s*$'
+  le: '^\s*maximum\s+(?!.*\b(?:minimum|maximum|exactly|for|only)\b)[\w\s,-]+\s+(?:shall be|are)\s+as follows\s*:\s*$'
+# Abstract menu examples, separate from regulatory clauses and runtime vocabulary.
+review_guidance: >-
+  Use source evidence, not a customary building-code value. A missing comparison is unknown, not equality.
+  Keep it NO_MATCH unless a supplied measurement already has a comparison grounded in the source or linked introduction.
+  Match fact definitions to the property and subject; shared units alone are insufficient.
+  Subject identifiers refer only to supplied menu entries. The explanation must describe your actual selections.
+  The following abstract examples teach selections only; their fact identifiers are not available for this request:
+review_examples:
+  - input:
+      unit: m2
+      candidates:
+        - {name: fA, definition: Measured floor area}
+        - {name: fB, definition: Measured opening area}
+      property_phrase: floor area
+      operator: null
+    output: {fact: fA, operator: NO_MATCH, reason: 'Property is known; comparison is not stated'}
+  - input:
+      unit: m
+      candidates:
+        - {name: fC, definition: Minimum horizontal dimension}
+        - {name: fD, definition: Distance travelled along a route}
+      property_phrase: least dimension
+      operator: ge
+    output: {fact: fC, operator: ge, reason: Compatible units alone do not establish meaning}
+  - input: {subject_phrase: an undefined subject group, subjects: []}
+    output: {subject: NO_MATCH, reason: Do not substitute a nearby category}

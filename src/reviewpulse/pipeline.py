@@ -321,7 +321,8 @@ def apply_rejection(model: BuildingModel, rejected: set) -> None:
     if not rejected:
         return
     model.elements = [e for e in model.elements if e.id not in rejected]
-    model.edges = [e for e in model.edges if e.via not in rejected]
+    model.rooms = [r for r in model.rooms if r.id not in rejected]
+    model.edges = [e for e in model.edges if e.via not in rejected and e.a not in rejected and e.b not in rejected]
 
 
 def check(run_dir: str | Path, pack, confirmed: set | None = None,

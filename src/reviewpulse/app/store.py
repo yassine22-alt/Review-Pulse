@@ -144,6 +144,9 @@ class Store:
         path.write_bytes(data)
         if kind == "plan":
             p.plan = name
+            p.inventory_reviewed = False
+            p.notes.pop("calibration", None)
+            p.notes.pop("calibration_proposal", None)
             shutil.rmtree(self.run_dir(p.id), ignore_errors=True)
         else:
             p.requirements = name

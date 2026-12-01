@@ -19,8 +19,8 @@ from .schema import Edge, FactGraph, Inventory, Node, Provenance
 
 BINDINGS = {
     "room_type": Binding(kind="string", description="Room classification from its label"),
-    "area_m2": Binding(kind="number", unit="m2", description="Measured net floor area"),
-    "min_width_m": Binding(kind="number", unit="m", description="Measured minimum width of a room, hallway or other space"),
+    "area_m2": Binding(kind="number", unit="m2", description="Measured net floor area (square meters)"),
+    "min_width_m": Binding(kind="number", unit="m", description="Measured minimum width of a room, hallway or other space (least horizontal dimension)"),
     "width_m": Binding(kind="number", unit="m", description="Clear width of a door or window opening, never of a room"),
     "has_window": Binding(kind="boolean", description="The room has a window"),
     "has_label": Binding(kind="boolean", description="The room is named on the drawing (its use is shown)"),
@@ -141,10 +141,12 @@ def from_building(model: BuildingModel, *, complete: bool = False, part_of_set: 
     exit_openings = {e.via for e in model.edges if e.via and (e.a in BOUNDARY or e.b in BOUNDARY)}
     for room in model.rooms:
         src = f"{model.sheet.id}:{room.id}"
-        label_ok = t1 and room.prov.evidence.get("label_source") not in ("llm", "vlm")
+        reviewed = room.prov.evidence.get("confirmed_by") == "user"
+        label_ok = reviewed or (t1 and room.prov.evidence.get("label_source") not in ("llm", "vlm"))
         # a room whose edges were placed from room names, not from drawn walls, has a size that is a guess: it can raise a warning,
         # never a failure
-        sure = measured and room.prov.evidence.get("boundary") != "inferred_from_labels"
+        boundary_known = room.prov.evidence.get("boundary") != "inferred_from_labels"
+        sure = scale_known and (t1 or reviewed) and boundary_known
         attrs = {k: v for k, v in {
             "room_type": fact("room_type", room.type, src, label_ok, "extracted"),
             "area_m2": fact("area_m2", room.area_m2, src, sure),
@@ -162,13 +164,13 @@ def from_building(model: BuildingModel, *, complete: bool = False, part_of_set: 
             if room.area_m2:
                 used.add("window_area_ratio")
                 attrs["window_area_ratio"] = Fact(value=round(glazing / room.area_m2, 4), source=src,
-                                                trusted=sure, origin="computed")
+                                                trusted=measured and boundary_known, origin="computed")
         if model.sheet.scale.metres_per_unit:
             # with a scale the distance is a fact of every room; where no route reaches the outside its value is unknown
             # (not absent), so a rule about it is undecided instead of impossible to write
             used.add("exit_distance_m")
             attrs["exit_distance_m"] = Fact(value=distances.get(room.id), source=src,
-                                            trusted=sure and room.id in distances, origin="computed")
+                                            trusted=measured and boundary_known and room.id in distances, origin="computed")
         nodes.append(Node(id=room.id, kind="room", label=room.label, attrs=attrs))
     for el in model.elements:
         if el.cls in ("wall", "other", "fixture"):
@@ -236,10 +238,19 @@ def from_building(model: BuildingModel, *, complete: bool = False, part_of_set: 
         edges.append(Edge(id=f"e{i}", a=e.a, b=e.b, kind=e.kind, via=e.via, attrs=attrs,
                           trusted=(t1 or (e.via in confirmed)) and not inferred))
     known = {n.kind for n in nodes if n.role == "member"} | set(LOOKED_FOR)
-    inventory = {k: Inventory(complete=complete, trusted=t1 or complete) for k in known}
+    reviewed_members = {item.id for item in (*model.rooms, *model.elements) if all(
+        isinstance(value, str) and value.strip() for value in (
+            item.prov.evidence.get("membership_confirmed_by"),
+            item.prov.evidence.get("membership_confirmed_source")))}
+
+    def membership_reviewed(kind):
+        members = [n.id for n in nodes if n.role == "member" and n.kind == kind]
+        return bool(members) and all(member in reviewed_members for member in members)
+
+    inventory = {k: Inventory(complete=complete, trusted=t1 or complete or membership_reviewed(k)) for k in known}
     # the stair finder reaches about half of drawn stairs (see docs/progress/M7): its list is never claimed complete,
     # so a rule over stairs reads UNRESOLVED instead of passing because none were found
-    inventory["stair"] = Inventory(complete=False, trusted=False)
+    inventory["stair"] = Inventory(complete=False, trusted=membership_reviewed("stair"))
     from .relations import derive_relations
 
     return derive_relations(FactGraph(

@@ -26,6 +26,9 @@ def tier(sheet: Sheet) -> str:
 
 def apply_confirmation(model: BuildingModel, confirmed_ids: set | None = None) -> None:
     tau = TAU_VECTOR if model.sheet.mode == "vector" else TAU_RASTER
+    for room in model.rooms:
+        if confirmed_ids and room.id in confirmed_ids:
+            room.prov.evidence["confirmed_by"] = "user"
     for e in model.elements:
         if confirmed_ids and e.id in confirmed_ids:
             e.confirmed = True
