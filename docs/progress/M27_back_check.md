@@ -6,6 +6,9 @@ the previous cycle against the new drawings. I built that step. Code: `src/revie
 
 **Status: built, not confirmed by a reviewer, and not yet connected to the web app.**
 
+**Since 1 December:** it is in the app, and a comment written by a check is answered by that check, not read as text
+([M57](M57_recheck_the_comments_plan.md)).
+
 ## What it does
 
 1. Pairs the sheets of the two versions by sheet number and title block, then by content, and finds each page's turn and shift.

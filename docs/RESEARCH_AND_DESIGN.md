@@ -187,3 +187,7 @@ comparable with ours. Earlier notes on related work: [related_work.md](related_w
 | [M52](progress/M52_self_contained_requirements_plan.md) | Self contained requirements | missed; removed |
 | [M53](progress/M53_missing_condition_warning_plan.md) | Warning for a condition the rule lacks | warnings right 92%, found 48% (mark missed); shown with the limit stated |
 | [M54](progress/M54_layout_context_plan.md) | Context from the page layout | missed; removed |
+| [M55](progress/M55_contrast_cases_plan.md) | Rival drafts choose the worked cases | not run to the end (13 of 400 sentences); no result |
+| [M56](progress/M56_turned_pages.md) | Tables on turned pages (a repair, measured before and after) | 28 of 36 expected findings before, 36 of 36 after; one new false failure |
+| [M57](progress/M57_recheck_the_comments_plan.md) | The next round answers a check's comment by running the check | met: no unrepaired comment called resolved; repaired ones recognised 83% against 15% |
+| [M58](progress/M58_one_more_caption.md) | One more caption must not hide the drawing (a repair, measured before and after) | with a caption added, 30 of 36 expected findings before, 36 of 36 after |

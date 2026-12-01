@@ -429,8 +429,18 @@ def to_json(cl: dict) -> str:
     return json.dumps(cl, indent=1, ensure_ascii=False)
 
 
+SHEET_ID = re.compile(r"sheet (\S+?)_p(\d+)(?!\w)")        # "sheet <file name>_p<page from 0>", as the reader names it
+
+
+def _readable(text: str) -> str:
+    """A sheet's inner name and the reader's own terms, in the words of a letter. The stored list keeps them: only the
+    printed letter reads differently."""
+    text = SHEET_ID.sub(lambda m: f"sheet {int(m.group(2)) + 1}", text)
+    return re.sub(r",? reading tier T\d+", "", text).replace("dimension_consensus", "the written dimensions")
+
+
 def _where(it: dict) -> list[str]:
-    lines = [loc["where"] for loc in it["locations"]]
+    lines = [_readable(loc["where"]) for loc in it["locations"]]
     if it["more_locations"]:
         lines.append(f"and {it['more_locations']} more place(s)")
     return lines or ["not shown on any sheet"]
@@ -451,7 +461,8 @@ def render_text(cl: dict) -> str:
                 out += [f"{it['n']}. {it['wording']}", "     Where: " + "; ".join(_where(it)),
                         f"     State: {it['status_label']} ({it['outcome']})"]
                 for fact in it["facts"][:3]:
-                    out.append(f"     Fact: {fact['subject'] + ': ' if fact['subject'] else ''}{fact['statement']} [source: {fact['source']}]")
+                    out.append(f"     Fact: {fact['subject'] + ': ' if fact['subject'] else ''}{fact['statement']} "
+                               f"[source: {_readable(fact['source'])}]")
         out.append("")
     if not included(cl):
         out.append("No corrections.")
@@ -485,7 +496,7 @@ def render_html(cl: dict) -> str:
             parts.append(f"<h3>{_e(chapter)}</h3><ol>")
             for it in items:
                 facts = "".join(f'<div class="det">Fact: {_e(f["subject"] + ": " if f["subject"] else "")}{_e(f["statement"])} '
-                                f'<span class="muted">(source: {_e(f["source"])})</span></div>' for f in it["facts"][:4])
+                                f'<span class="muted">(source: {_e(_readable(f["source"]))})</span></div>' for f in it["facts"][:4])
                 question = ""
                 parts.append(
                     f'<li class="item"><span class="n">{it["n"]}.</span><span class="chip s-{it["status"]}">{_e(it["status_label"])}</span>'

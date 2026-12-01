@@ -53,4 +53,27 @@ program draws the plans and was used to build the checks.
 
 ## Status
 
-1 December: planned. Not run.
+1 December: planned, then built and run the same day. All three marks are met.
+
+## Results
+
+`python scripts/m57_recheck_eval.py reports/m57`, with the code as committed before the run. All 40 pairs were drawn.
+
+| Mark | Needed | The check run again | Read as text (before) |
+| --- | --- | --- | --- |
+| A. Left comments answered "looks resolved", of 122 | 0 | **0** (met) | 0 |
+| B. Repaired comments answered "looks resolved", of 161 | 75% | **133, 83%** (met) | 24, 15% |
+| C. Left comments still shown as open, of 122 | 90% | **122, 100%** (met) | 118, 97% |
+
+* **The 28 repaired comments not answered "looks resolved":** 26 "cannot tell" (the check could not be evaluated on all of
+  the new drawing, or judged fewer things than before) and 2 "changed but not settled" (the travel distance check still
+  raised something). None is a false claim. The guard against a thing that disappears costs real repairs: some are removed
+  with the thing itself.
+* **224 comments are counted apart:** no planted error stands for them (most are findings that follow from the changed
+  shape of a dwelling), so their truth is not known. The new way answered 114 of them "looks resolved" and 94 "cannot
+  tell". These answers were not checked against anything.
+* Two outputs of the same pairs are compared, so the gain of B is paired. No interval is claimed beyond these 40 made up
+  pairs.
+
+**As the plan says:** the app answers a check's comment with the check. A comment a reviewer wrote or rewrote is read as
+text, as before.

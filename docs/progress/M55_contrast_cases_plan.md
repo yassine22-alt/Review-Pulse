@@ -71,4 +71,5 @@ is made.
 
 ## Status
 
-1 December: planned. Not run.
+1 December: planned; the code was committed after a pilot on 12 development sentences. The test run was stopped after 13 of
+400 sentences, because the laptop was needed for other work. **No result:** the stopped run is not scored.

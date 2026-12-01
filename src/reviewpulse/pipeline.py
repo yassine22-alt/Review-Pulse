@@ -191,12 +191,9 @@ def build_model(sheet: Sheet, calibrate: tuple | None = None, confirmed: set | N
     tag_door_leaves(sheet)
     tag_patterns(sheet, mpu)
     # R5 exclusions (title block and tables)
-    from .annotate.layout import title_block_box
+    from .annotate.layout import title_block_boxes
 
-    excl = list(table_boxes)
-    tb = title_block_box(sheet)
-    if tb:
-        excl.append(tb)
+    excl = [*table_boxes, *title_block_boxes(sheet)]
     # R8-R10
     walls, columns = detect_walls(sheet, mpu, assumed_scale=not scale_known, exclude_boxes=excl)
     openings = detect_openings(sheet, walls, columns, mpu, scale_known)
