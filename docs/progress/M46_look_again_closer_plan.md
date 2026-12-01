@@ -40,3 +40,7 @@ confirmed there, even if it is elsewhere in the tile.
 
 1 December: **no result.** The job ran on the cluster and failed after 6 minutes: the model server did not start. The close views
 had been prepared, but no question was asked, so none of the three marks is judged. This is neither a pass nor a miss.
+
+The server log reports that no temporary file could be created in `/tmp` (input/output error), and a compile step of the server
+then stopped. A fault of that compute node is the likely cause, not confirmed. Pointing `TMPDIR` to another folder is a possible
+fix, not tried: on 1 December the cluster estimated that a new job would start on 12 December, after our deadline.
