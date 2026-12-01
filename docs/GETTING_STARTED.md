@@ -93,7 +93,8 @@ To see the whole flow without clicking: `python scripts/demo.py`.
 time (about 20 minutes with the local model; `--only french` takes a few). Then `rp serve --data data/demo` and sign in
 with the account written in `data/demo/DEMO_LOGIN.txt`. The interface opens in French; FR and EN switch it. To record the
 demonstration as a captioned video (from a copy of that data, with Ollama running): `python scripts/record_demo.py`, which
-writes `reports/video/reviewpulse_demo.webm`.
+writes `reports/video/reviewpulse_demo.webm`. The recorded video, its captions and how to change it are in
+[docs/demo/](demo/README.md).
 
 **Picture search suggestions ("Look here").** Optional, and computed outside the app on a GPU machine:
 `scripts/find_verify_pack.py` cuts the drawing set into pictures, `scripts/find_verify_cluster.py` runs there, and
