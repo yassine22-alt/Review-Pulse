@@ -1,0 +1,17 @@
+{
+ "graded_by": "an AI assistant that also built the checks, checked by no person",
+ "date": "2026-12-01",
+ "document": "ACC, Moroccan accessibility guide (not redistributed)",
+ "drawn": 20,
+ "drawn_from_clauses_with_a_number_and_unit": 46,
+ "no_rule_written": 18,
+ "reached_the_approval_screen": [
+  {"sentence": "Une hauteur de l'allège maximale de 1,1 m", "rule": "every window: height of the opening at most 1.1 m",
+   "says_the_sentence": false, "why": "the sentence limits the sill height (allège), the rule measures the height of the opening",
+   "would_the_worked_cases_show_it": "only through the name of the measured quantity; the values look right"},
+  {"sentence": "Les couloirs accessibles doivent avoir : Une largeur dégagée minimale de 1,2m", "rule": "there is at least one corridor at least 1.2 m wide",
+   "says_the_sentence": false, "why": "the sentence is about every corridor, the rule asks for one",
+   "would_the_worked_cases_show_it": "yes: one case has two corridors of 1.19 m and 1.20 m, which the rule accepts and the sentence does not"}
+ ],
+ "seconds_total": 562
+}

@@ -148,6 +148,13 @@ called a real requirement line a page header and the change deleted it, which an
 had missed it, because it left out whatever the model itself had labelled as header or footer. The lesson is a design rule:
 **a model may add context, and may never remove the source's words.**
 
+**Drafting rules from the French guide** ([M51](progress/M51_moroccan_documents_plan.md), part 2). Of 20 clauses with a number,
+18 got no rule, with the reason shown, and 2 reached approval. **Both were wrong**: one measured the opening height where the
+sentence limits the sill height, and one asked for *at least one* wide corridor where the sentence means *every* corridor.
+Drafting on this guide is not usable today. The second fault is the kind worked cases are built for: one case shows corridors of
+1.19 m and 1.20 m, the rule accepts them, and a reviewer reading the sentence blocks it. The first would likely pass them,
+because only the name of the measured quantity gives it away.
+
 ## 6. What we are working on next, and why
 
 | Weakness we measured | What published work suggests | Our plan |
@@ -176,6 +183,6 @@ comparable with ours. Earlier notes on related work: [related_work.md](related_w
 | [M45](progress/M45_small_verifier_plan.md) | A smaller checking model | missed "small enough" |
 | [M46](progress/M46_look_again_closer_plan.md) | Look again, closer | not run |
 | [M50](progress/M50_worked_cases_plan.md) | Worked cases before approval | two marks met, case count missed |
-| [M51](progress/M51_moroccan_documents_plan.md) | Official Moroccan documents | part 1 missed; parts 2 and 3 open |
+| [M51](progress/M51_moroccan_documents_plan.md) | Official Moroccan documents | splitting missed; drafting inconclusive (0 of 2 rules right, 18 of 20 refused); French plan met (36/36) |
 | [M52](progress/M52_self_contained_requirements_plan.md) | Self contained requirements | missed; removed |
 | [M54](progress/M54_layout_context_plan.md) | Context from the page layout | missed; removed |

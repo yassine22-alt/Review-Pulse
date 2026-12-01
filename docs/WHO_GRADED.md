@@ -13,6 +13,8 @@ Several pages said "one person", "my labels" or "I judged". That was wrong. I co
 | `benchmarks/layout_context_m54_judgements.json` | [M54](progress/M54_layout_context_plan.md) |
 | `benchmarks/self_contained_m52_judgements.json` | [M52](progress/M52_self_contained_requirements_plan.md) |
 | `benchmarks/morocco_split_m51.json` | [M51](progress/M51_moroccan_documents_plan.md) |
+| `benchmarks/morocco_drafting_m51.json` | [M51](progress/M51_moroccan_documents_plan.md) |
+| `benchmarks/missing_condition_m53_judgements.json` | [M53](progress/M53_missing_condition_warning_plan.md) |
 | `benchmarks/look_here_austin_check.json` (not blind) | [M49](progress/M49_look_here_in_the_app.md) |
 | `benchmarks/find_verify_key.json` | [M39](progress/M39_visual_search_whole_sheets_plan.md), [M41](progress/M41_find_then_verify_plan.md), [M42](progress/M42_legend_as_example_plan.md), [M43](progress/M43_calibrated_silence_plan.md), [M45](progress/M45_small_verifier_plan.md) |
 | The reading of unexpected rules in the checks test | [M44](progress/M44_checks_around_the_model_plan.md) |

@@ -112,3 +112,42 @@ without column names) are not fixed.
 This page was written when I meant to rename the product. **The product keeps its name, ReviewPulse.** What is Moroccan is the
 sample content (made up people, office and places), the French interface and this test.
 
+## Results of part 2 (1 December): inconclusive, and informative
+
+46 clauses of the accessibility guide hold a number with a unit; 20 were drawn and read by the app with the local 7B model and
+all its checks, on a synthetic French metric plan. 562 seconds in all (about 28 seconds a clause). Readings:
+[morocco_drafting_m51.json](../../benchmarks/morocco_drafting_m51.json).
+
+| | Clauses |
+| --- | --- |
+| No rule written, with the reason shown to the reviewer | 18 |
+| A rule reached the approval screen | 2 |
+| ... of which say what the sentence says | **0** |
+
+**Mark C is inconclusive** (fewer than 5 rules reached the screen). The two that did are both wrong:
+
+1. "Une hauteur de l'**allège** maximale de 1,1 m" became *every window's opening height is at most 1.1 m*. The sentence limits
+   the **sill height**: the wrong quantity.
+2. "**Les couloirs** accessibles doivent avoir une largeur dégagée minimale de 1,2 m" became *there is **at least one** corridor
+   at least 1.2 m wide*: the wrong quantifier.
+
+**Would the worked cases catch them?** For the second, **yes**: the cases include two corridors of 1.19 m and 1.20 m. The rule
+accepts that plan; a reviewer reading the sentence says it needs correcting; the disagreement blocks approval. For the first,
+**not reliably**: every value looks right, and only the name of the measured quantity ("height of the opening") gives it away.
+This is the limit we stated for worked cases: they test how a rule decides, not whether it measures the right thing.
+
+**Why 18 got no rule.** Most ask for things the plan does not give (sill heights, switch and socket heights, letter boxes,
+tactile strips, grab bars, lift cabins, turning spaces). Refusing is the right answer there. Some refusals show a fault of ours:
+an angle written "à 90°" or "à 180°" was read as a stated limit (1.5708 and 3.14159 in radians) that the rule then had to use,
+although it only says which case the length is about. **Not fixed.**
+
+**What this says.** On this French guide the drafting step is **not usable today**: it produced no correct rule in 20 clauses.
+What held is the barrier around it: 18 refusals with reasons, and a worked case that exposes one of the two wrong rules.
+
+## Results of part 3 (1 December): met
+
+One synthetic French metric plan for each of the 25 kinds of planted error, checked as PDF, no model
+(`python scripts/m51_part3.py`). By the standard the plan names (the self check's: the rule is raised as a failure or a
+warning), **36 of 36 expected findings were raised: mark D is met.** 35 came with the exact expected verdict; one (missing
+dimension strings) came as a warning that asks the reviewer to confirm the evidence. My first run of the script had applied the
+stricter rule and counted that one as missed. Synthetic plans say nothing about real Moroccan drawings.
