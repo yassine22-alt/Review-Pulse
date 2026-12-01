@@ -1,0 +1,10 @@
+{
+ "graded_by": "an AI assistant that also wrote the detector's word list, checked by no person; judged before the detector ran on any sampled requirement",
+ "date": "2026-12-01",
+ "definition": "has an exception or a condition of application: a part that makes an obligation, charge or permission hold for some cases and not others. Counted: a clause, case, zone, threshold or 'pour X' phrase that limits it. Not counted: the plain name of the thing regulated (a category label, or a single bare adjective such as 'nouvelle'), legal references, headings, list fragments that state no obligation, and descriptive prose with no obligation",
+ "has_condition": {
+  "CASA": [4,5,7,11,12,18,19,20,23,24,25,26,28,31,33,34,36,37,41,42,43,46,47,48,49,52,53,55,58,59],
+  "AUTO": [2,5,10,12,16,18,20,21,23,24,25,26,27,30,34,36]
+ },
+ "sampled": {"CASA": 60, "AUTO": 36}
+}
