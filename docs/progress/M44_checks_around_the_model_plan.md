@@ -45,7 +45,7 @@ on a few hundred lines, so that figure is the firmer one. The checklists were us
 
 29 November: **the laptop half (qwen2.5:7b) has no result.** It was started and stopped after 25 lines, because a run of several
 hours on the laptop was not wanted that day. The rows of a stopped run are not scored or reported. Mark C needs this half.
-To run this half: `scriptsun_m44_laptop.cmd` (about 5 hours).
+To run this half: `scripts\run_m44_laptop.cmd` (about 5 hours).
 
 ## Results for the local model (added 29 November, evening)
 

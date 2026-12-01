@@ -89,7 +89,7 @@ JSON).
 
 To see the whole flow without clicking: `python scripts/demo.py`.
 
-**A prepared demonstration.** `scriptsun_prepare_demo.cmd` makes a made up demonstration office in `data/demo` ahead of
+**A prepared demonstration.** `scripts\run_prepare_demo.cmd` makes a made up demonstration office in `data/demo` ahead of
 time (about 20 minutes with the local model; `--only french` takes a few). Then `rp serve --data data/demo` and sign in
 with the account written in `data/demo/DEMO_LOGIN.txt`. The interface opens in French; FR and EN switch it. To record the
 demonstration as a captioned video (from a copy of that data, with Ollama running): `python scripts/record_demo.py`, which
