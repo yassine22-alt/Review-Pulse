@@ -1,6 +1,11 @@
 # ReviewPulse
 
+![ReviewPulse](docs/brand/reviewpulse-mark.svg)
+
 **Reviews plans against the requirements that apply to them, and shows its evidence.**
+
+The interface is in French with an English switch. The product does not know or certify Moroccan law, and its measured results come from English
+language drawing sets and documents ([the first run on Moroccan documents](docs/progress/M51_moroccan_documents_plan.md) missed its marks).
 
 An architect, engineer or reviewer gives ReviewPulse a plan (a vector PDF, DXF, DWG, SVG or a supported scan) and the documents
 that set the requirements (a building code, a brief, a client specification, in PDF, Word, Markdown or text). ReviewPulse reads
@@ -27,7 +32,10 @@ a reviewer can open in a browser (see [docs/RUNBOOK.md](docs/RUNBOOK.md)).
 
 | If you want to | Read |
 | --- | --- |
+| **understand the research and reasoning behind each design choice** | **[docs/RESEARCH_AND_DESIGN.md](docs/RESEARCH_AND_DESIGN.md)** |
+| read the definitions, the properties, the algorithms and how the results are measured | [docs/METHOD.md](docs/METHOD.md) |
 | install it and see it work | [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) |
+| watch the demonstration, change it or record it again | [docs/demo/](docs/demo/README.md) |
 | know what it covers and what it does not | [docs/SCOPE.md](docs/SCOPE.md) |
 | run the commands yourself | [docs/RUNBOOK.md](docs/RUNBOOK.md) |
 | understand how rules are written and checked | [docs/regulation_interpreter.md](docs/regulation_interpreter.md) |
@@ -51,18 +59,27 @@ Install and run everything from the repository root.
 ## Quickstart: the web app
 
 ```
-pip install -e ".[app]"          # FastAPI service and web UI
-ollama pull qwen2.5:7b           # optional: the local model that drafts rules from the requirements
-rp serve                         # http://127.0.0.1:8000  (projects stored in data/app)
+pip install -e ".[app]"                  # the web service
+cd frontend && npm ci && npm run build   # the web pages (needs Node 22)
+cd ..
+ollama pull qwen2.5:7b                   # optional: the local model that drafts rules from the requirements
+rp create-admin                          # once: your office and the first account (there is no default account)
+rp serve                                 # http://127.0.0.1:8000  (projects stored in data/app)
 ```
 
 or, with Docker (the app and the drafting model in two containers):
 
 ```
 docker compose up --build        # http://localhost:8000 ; first start downloads qwen2.5:7b (~4.7 GB)
+docker compose exec app rp create-admin --data /data
 ```
 
-In the app: create a project, drop the plan (PDF, DXF, SVG, PNG/JPG scan) and the source documents to
+The app has accounts, roles and a review desk; see
+[docs/progress/M28_product_app_foundation.md](docs/progress/M28_product_app_foundation.md) for its screens, security design and
+limits. I have not built or run the Docker image since adding them.
+
+**The older single user pages** run with `rp serve --no-accounts` (this machine only). They still hold some things the new app
+does not: confirming single rooms and doors on the drawing, and dismissing findings. In those pages: create a project, drop the plan (PDF, DXF, SVG, PNG/JPG scan) and the source documents to
 review (PDF, scanned PDF or photo of a page, Word, Excel or csv checklist, web page, Markdown, text). New projects do not apply a built-in rule pack by default: the
 user-supplied documents define the review criteria. The Requirements tab reads clauses into checked
 interpretations; a reviewer approves or rejects each interpretation before it runs. Built-in packs remain
@@ -72,7 +89,7 @@ findings with a reason; every change re-runs the check. Annotated PDF, HTML, CSV
 download from the same page.
 
 `python scripts/demo.py` runs that whole flow through the HTTP API on a generated plan with planted
-errors and prints what was found. The API is documented at `/docs` on a running server.
+errors and prints what was found. The API is documented at `/docs` on a running server (with accounts, an administrator only).
 
 ## How it works
 

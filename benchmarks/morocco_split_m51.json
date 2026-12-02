@@ -1,0 +1,86 @@
+{
+ "graded_by": "an AI assistant, checked by no person",
+ "seed": 20261130,
+ "split": {
+  "ACC": {
+   "downloaded": true,
+   "pages": 65,
+   "pages_without_text": 5,
+   "clauses": 158,
+   "sampled": 30,
+   "sampled_with_every_word_on_page": 22,
+   "seconds": 67
+  },
+  "RGC": {
+   "downloaded": true,
+   "pages": 62,
+   "pages_without_text": 0,
+   "clauses": 138,
+   "sampled": 30,
+   "sampled_with_every_word_on_page": 24,
+   "seconds": 697
+  },
+  "RTCM": {
+   "downloaded": true,
+   "pages": 23,
+   "pages_without_text": 2,
+   "clauses": 134,
+   "sampled": 30,
+   "sampled_with_every_word_on_page": 11,
+   "seconds": 33
+  },
+  "RPS": {
+   "downloaded": true,
+   "pages": 134,
+   "pages_without_text": 6,
+   "clauses": 1987,
+   "sampled": 30,
+   "sampled_with_every_word_on_page": 15,
+   "seconds": 242
+  }
+ },
+ "usable_sample_numbers": {
+  "ACC": [
+   5,
+   6,
+   7
+  ],
+  "RGC": [
+   1,
+   7,
+   8,
+   10,
+   11,
+   12,
+   13,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   29,
+   30
+  ],
+  "RTCM": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   7,
+   8
+  ],
+  "RPS": [
+   4,
+   7
+  ]
+ },
+ "usable_share": {
+  "ACC": 0.1,
+  "RGC": 0.533,
+  "RTCM": 0.233,
+  "RPS": 0.067
+ }
+}

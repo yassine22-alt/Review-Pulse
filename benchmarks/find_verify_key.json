@@ -1,0 +1,643 @@
+{
+ "what": "The answer key of the whole set tests (docs/progress/M39, M41, M42), written by an AI assistant from renders of the pages with the 16 tile grid drawn on them. No person has checked it. No model's answer was seen when it was written.",
+ "sets": {
+  "ly": {
+   "named": [
+    "a door that swings open",
+    "a shower",
+    "a water heater",
+    "a window"
+   ],
+   "right": {
+    "a bathroom exhaust fan": [
+     "ly/p03/10"
+    ],
+    "a door that swings open": [
+     "ly/p03/00",
+     "ly/p03/01",
+     "ly/p03/02",
+     "ly/p03/05",
+     "ly/p03/06",
+     "ly/p04/00",
+     "ly/p04/01",
+     "ly/p04/02",
+     "ly/p04/05",
+     "ly/p08/01"
+    ],
+    "a north arrow": [
+     "ly/p01/09",
+     "ly/p03/11",
+     "ly/p08/15",
+     "ly/p09/15"
+    ],
+    "a roof slope symbol": [
+     "ly/p02/09",
+     "ly/p05/01",
+     "ly/p05/10",
+     "ly/p07/02",
+     "ly/p07/09",
+     "ly/p09/01",
+     "ly/p09/04",
+     "ly/p09/05",
+     "ly/p09/06",
+     "ly/p09/08",
+     "ly/p09/09",
+     "ly/p09/10",
+     "ly/p09/13",
+     "ly/p09/14"
+    ],
+    "a shower": [
+     "ly/p03/05",
+     "ly/p03/06"
+    ],
+    "a toilet": [
+     "ly/p03/10",
+     "ly/p04/05",
+     "ly/p04/06",
+     "ly/p08/09",
+     "ly/p08/10",
+     "ly/p09/13"
+    ],
+    "a washbasin or sink": [
+     "ly/p03/09",
+     "ly/p03/10",
+     "ly/p04/05",
+     "ly/p08/09",
+     "ly/p09/13"
+    ],
+    "a water heater": [
+     "ly/p03/01",
+     "ly/p03/02"
+    ],
+    "a window": [
+     "ly/p02/02",
+     "ly/p02/06",
+     "ly/p02/09",
+     "ly/p02/10",
+     "ly/p03/00",
+     "ly/p03/01",
+     "ly/p03/02",
+     "ly/p03/03",
+     "ly/p03/05",
+     "ly/p03/10",
+     "ly/p04/01",
+     "ly/p04/02",
+     "ly/p04/05",
+     "ly/p04/06",
+     "ly/p08/01",
+     "ly/p08/02",
+     "ly/p08/06"
+    ]
+   },
+   "unclear": {
+    "a door that swings open": [
+     "ly/p02/02",
+     "ly/p02/06",
+     "ly/p02/08",
+     "ly/p02/09",
+     "ly/p04/06"
+    ],
+    "a fireplace": [
+     "ly/p02/01",
+     "ly/p02/05"
+    ],
+    "a front entrance door": [
+     "ly/p02/02",
+     "ly/p02/06",
+     "ly/p02/08",
+     "ly/p02/09"
+    ],
+    "a shower": [
+     "ly/p03/09",
+     "ly/p03/10",
+     "ly/p08/05",
+     "ly/p08/09"
+    ],
+    "a window": [
+     "ly/p02/01",
+     "ly/p02/05",
+     "ly/p07/05",
+     "ly/p07/06",
+     "ly/p07/09",
+     "ly/p07/10"
+    ]
+   }
+  },
+  "sj": {
+   "named": [
+    "a door that swings open",
+    "a front entrance door",
+    "a north arrow",
+    "a shower",
+    "a window"
+   ],
+   "right": {
+    "a bathroom exhaust fan": [
+     "sj/p15/00",
+     "sj/p15/02"
+    ],
+    "a bathtub": [
+     "sj/p06/04",
+     "sj/p06/10"
+    ],
+    "a bed": [
+     "sj/p08/10",
+     "sj/p15/08",
+     "sj/p15/10",
+     "sj/p16/06",
+     "sj/p16/08",
+     "sj/p16/10"
+    ],
+    "a door that swings open": [
+     "sj/p05/09",
+     "sj/p05/10",
+     "sj/p05/13",
+     "sj/p05/14",
+     "sj/p06/04",
+     "sj/p06/05",
+     "sj/p06/10",
+     "sj/p06/14",
+     "sj/p07/04",
+     "sj/p07/05",
+     "sj/p07/10",
+     "sj/p07/14",
+     "sj/p08/04",
+     "sj/p08/05",
+     "sj/p08/08",
+     "sj/p08/09",
+     "sj/p08/10",
+     "sj/p08/14",
+     "sj/p11/00",
+     "sj/p11/04",
+     "sj/p11/08",
+     "sj/p15/04",
+     "sj/p15/06",
+     "sj/p15/08",
+     "sj/p15/09",
+     "sj/p16/00",
+     "sj/p16/02",
+     "sj/p16/08"
+    ],
+    "a front entrance door": [
+     "sj/p09/09"
+    ],
+    "a kitchen cooktop or range": [
+     "sj/p05/09",
+     "sj/p05/10",
+     "sj/p08/04",
+     "sj/p08/05",
+     "sj/p11/08",
+     "sj/p15/04",
+     "sj/p15/09",
+     "sj/p16/00",
+     "sj/p16/01",
+     "sj/p16/08",
+     "sj/p16/09"
+    ],
+    "a north arrow": [
+     "sj/p03/15",
+     "sj/p04/01",
+     "sj/p04/03",
+     "sj/p04/08",
+     "sj/p06/15",
+     "sj/p07/15",
+     "sj/p08/15"
+    ],
+    "a refrigerator": [
+     "sj/p11/06"
+    ],
+    "a shower": [
+     "sj/p05/09",
+     "sj/p08/04",
+     "sj/p08/10",
+     "sj/p11/02",
+     "sj/p11/03",
+     "sj/p11/04",
+     "sj/p11/05",
+     "sj/p11/11",
+     "sj/p11/12",
+     "sj/p11/13",
+     "sj/p15/04",
+     "sj/p15/06"
+    ],
+    "a staircase": [
+     "sj/p05/10",
+     "sj/p06/05",
+     "sj/p06/10",
+     "sj/p06/14",
+     "sj/p07/05",
+     "sj/p07/10",
+     "sj/p07/14",
+     "sj/p08/05",
+     "sj/p08/10",
+     "sj/p10/14"
+    ],
+    "a table with chairs": [
+     "sj/p08/04",
+     "sj/p08/05",
+     "sj/p08/08",
+     "sj/p10/14",
+     "sj/p15/04",
+     "sj/p15/08",
+     "sj/p16/00",
+     "sj/p16/08"
+    ],
+    "a toilet": [
+     "sj/p05/09",
+     "sj/p06/04",
+     "sj/p06/10",
+     "sj/p07/04",
+     "sj/p07/10",
+     "sj/p08/04",
+     "sj/p08/10",
+     "sj/p11/00",
+     "sj/p11/02",
+     "sj/p11/04",
+     "sj/p11/11",
+     "sj/p11/12",
+     "sj/p15/04",
+     "sj/p15/06",
+     "sj/p16/00",
+     "sj/p16/02",
+     "sj/p16/06",
+     "sj/p16/08"
+    ],
+    "a tree or plant": [
+     "sj/p01/08",
+     "sj/p01/09",
+     "sj/p01/10",
+     "sj/p01/11",
+     "sj/p01/12",
+     "sj/p01/15",
+     "sj/p02/10",
+     "sj/p02/11",
+     "sj/p02/14",
+     "sj/p02/15",
+     "sj/p03/09",
+     "sj/p03/13"
+    ],
+    "a washbasin or sink": [
+     "sj/p05/09",
+     "sj/p05/10",
+     "sj/p06/04",
+     "sj/p06/10",
+     "sj/p07/04",
+     "sj/p08/04",
+     "sj/p08/05",
+     "sj/p08/10",
+     "sj/p11/00",
+     "sj/p11/02",
+     "sj/p11/03",
+     "sj/p11/04",
+     "sj/p11/08",
+     "sj/p11/09",
+     "sj/p11/10",
+     "sj/p11/12",
+     "sj/p15/04",
+     "sj/p15/06",
+     "sj/p15/09",
+     "sj/p16/00",
+     "sj/p16/01",
+     "sj/p16/02",
+     "sj/p16/06",
+     "sj/p16/08",
+     "sj/p16/09"
+    ],
+    "a washer and a dryer": [
+     "sj/p05/09",
+     "sj/p08/04",
+     "sj/p11/00",
+     "sj/p15/04",
+     "sj/p16/00"
+    ],
+    "a window": [
+     "sj/p01/08",
+     "sj/p01/09",
+     "sj/p01/10",
+     "sj/p01/14",
+     "sj/p05/06",
+     "sj/p05/09",
+     "sj/p05/10",
+     "sj/p05/13",
+     "sj/p05/14",
+     "sj/p06/01",
+     "sj/p06/04",
+     "sj/p06/05",
+     "sj/p06/08",
+     "sj/p06/09",
+     "sj/p06/10",
+     "sj/p06/14",
+     "sj/p07/01",
+     "sj/p07/04",
+     "sj/p07/05",
+     "sj/p07/10",
+     "sj/p07/14",
+     "sj/p08/01",
+     "sj/p08/04",
+     "sj/p08/05",
+     "sj/p08/08",
+     "sj/p08/09",
+     "sj/p08/10",
+     "sj/p08/14",
+     "sj/p09/00",
+     "sj/p09/01",
+     "sj/p09/05",
+     "sj/p09/08",
+     "sj/p09/09",
+     "sj/p09/13",
+     "sj/p10/10",
+     "sj/p11/04",
+     "sj/p11/07",
+     "sj/p12/00",
+     "sj/p12/01",
+     "sj/p12/04",
+     "sj/p12/05",
+     "sj/p12/06",
+     "sj/p12/08",
+     "sj/p12/09",
+     "sj/p12/10",
+     "sj/p12/12",
+     "sj/p12/13",
+     "sj/p12/14",
+     "sj/p13/01",
+     "sj/p13/04",
+     "sj/p13/05",
+     "sj/p13/09",
+     "sj/p13/10",
+     "sj/p13/11",
+     "sj/p13/13",
+     "sj/p13/14",
+     "sj/p15/08",
+     "sj/p15/09",
+     "sj/p15/10",
+     "sj/p16/00",
+     "sj/p16/04",
+     "sj/p16/06",
+     "sj/p16/08",
+     "sj/p16/09",
+     "sj/p16/10"
+    ],
+    "an electrical light switch": [
+     "sj/p11/00",
+     "sj/p11/04",
+     "sj/p11/09",
+     "sj/p11/12",
+     "sj/p15/04",
+     "sj/p15/05",
+     "sj/p15/06",
+     "sj/p15/08"
+    ]
+   },
+   "unclear": {
+    "a bathtub": [
+     "sj/p07/04",
+     "sj/p07/10"
+    ],
+    "a bed": [
+     "sj/p08/14",
+     "sj/p16/00",
+     "sj/p16/02",
+     "sj/p16/04"
+    ],
+    "a car": [
+     "sj/p02/10",
+     "sj/p02/11",
+     "sj/p02/14",
+     "sj/p02/15"
+    ],
+    "a door that swings open": [
+     "sj/p01/09",
+     "sj/p01/10",
+     "sj/p01/13",
+     "sj/p01/14",
+     "sj/p02/00",
+     "sj/p09/00",
+     "sj/p09/05",
+     "sj/p09/06",
+     "sj/p09/09",
+     "sj/p10/09",
+     "sj/p10/13",
+     "sj/p10/14",
+     "sj/p12/05",
+     "sj/p12/06",
+     "sj/p12/12",
+     "sj/p12/13",
+     "sj/p12/14",
+     "sj/p13/05",
+     "sj/p13/11",
+     "sj/p13/15",
+     "sj/p14/02",
+     "sj/p19/00",
+     "sj/p19/01",
+     "sj/p19/04",
+     "sj/p19/05",
+     "sj/p19/08",
+     "sj/p19/09",
+     "sj/p20/01",
+     "sj/p20/02",
+     "sj/p20/05",
+     "sj/p20/06",
+     "sj/p20/09",
+     "sj/p20/10"
+    ],
+    "a fireplace": [
+     "sj/p01/10",
+     "sj/p01/14",
+     "sj/p05/10",
+     "sj/p06/05",
+     "sj/p06/11",
+     "sj/p06/15",
+     "sj/p07/05",
+     "sj/p07/11",
+     "sj/p07/15",
+     "sj/p08/05",
+     "sj/p08/11",
+     "sj/p08/15",
+     "sj/p09/00",
+     "sj/p12/06",
+     "sj/p12/10"
+    ],
+    "a front entrance door": [
+     "sj/p01/09",
+     "sj/p01/10",
+     "sj/p01/13",
+     "sj/p01/14",
+     "sj/p09/00",
+     "sj/p09/01",
+     "sj/p12/05",
+     "sj/p12/06",
+     "sj/p12/12",
+     "sj/p12/13",
+     "sj/p12/14"
+    ],
+    "a furnace": [
+     "sj/p07/04"
+    ],
+    "a kitchen cooktop or range": [
+     "sj/p06/04",
+     "sj/p07/04",
+     "sj/p11/06",
+     "sj/p15/01"
+    ],
+    "a north arrow": [
+     "sj/p02/00"
+    ],
+    "a refrigerator": [
+     "sj/p05/10",
+     "sj/p08/05",
+     "sj/p11/08",
+     "sj/p15/01"
+    ],
+    "a roof slope symbol": [
+     "sj/p21/01",
+     "sj/p21/05"
+    ],
+    "a shower": [
+     "sj/p16/00",
+     "sj/p16/02",
+     "sj/p16/06",
+     "sj/p16/08"
+    ],
+    "a table with chairs": [
+     "sj/p08/09"
+    ],
+    "a toilet": [
+     "sj/p11/03"
+    ],
+    "a tree or plant": [
+     "sj/p01/06",
+     "sj/p01/07",
+     "sj/p01/13"
+    ],
+    "a washbasin or sink": [
+     "sj/p07/10"
+    ],
+    "a window": [
+     "sj/p01/12",
+     "sj/p01/13",
+     "sj/p07/08",
+     "sj/p07/09",
+     "sj/p11/00",
+     "sj/p11/09",
+     "sj/p11/11",
+     "sj/p11/13",
+     "sj/p14/02",
+     "sj/p14/06",
+     "sj/p14/10",
+     "sj/p19/00",
+     "sj/p19/01",
+     "sj/p19/04",
+     "sj/p19/05",
+     "sj/p19/08",
+     "sj/p19/09",
+     "sj/p20/01",
+     "sj/p20/02",
+     "sj/p20/05",
+     "sj/p20/06",
+     "sj/p20/09",
+     "sj/p20/10",
+     "sj/p21/05",
+     "sj/p21/09"
+    ],
+    "an electrical light switch": [
+     "sj/p15/09",
+     "sj/p15/12"
+    ],
+    "electricity and gas meters": [
+     "sj/p03/02",
+     "sj/p03/06"
+    ]
+   }
+  }
+ },
+ "legend": [
+  {
+   "right": [
+    "sj/p15/00",
+    "sj/p15/01",
+    "sj/p15/02",
+    "sj/p15/06"
+   ],
+   "unclear": [
+    "sj/p15/12"
+   ]
+  },
+  {
+   "right": [
+    "sj/p15/00",
+    "sj/p15/01"
+   ],
+   "unclear": [
+    "sj/p15/12"
+   ]
+  },
+  {
+   "right": [
+    "sj/p15/01",
+    "sj/p15/05"
+   ],
+   "unclear": [
+    "sj/p15/12"
+   ]
+  },
+  {
+   "right": [
+    "sj/p15/00",
+    "sj/p15/02"
+   ],
+   "unclear": [
+    "sj/p15/12"
+   ]
+  },
+  {
+   "right": [
+    "sj/p11/00",
+    "sj/p11/04",
+    "sj/p11/09",
+    "sj/p11/12",
+    "sj/p15/04",
+    "sj/p15/05",
+    "sj/p15/06",
+    "sj/p15/08"
+   ],
+   "unclear": [
+    "sj/p15/09",
+    "sj/p15/12"
+   ]
+  },
+  {
+   "right": [
+    "sj/p15/04",
+    "sj/p15/06",
+    "sj/p15/08",
+    "sj/p15/09",
+    "sj/p15/10"
+   ],
+   "unclear": [
+    "sj/p11/00",
+    "sj/p11/04",
+    "sj/p11/09",
+    "sj/p11/12",
+    "sj/p15/05",
+    "sj/p15/12"
+   ]
+  },
+  {
+   "right": [
+    "sj/p11/00",
+    "sj/p11/04",
+    "sj/p11/09",
+    "sj/p11/12",
+    "sj/p15/04",
+    "sj/p15/05",
+    "sj/p15/06",
+    "sj/p15/09"
+   ],
+   "unclear": [
+    "sj/p15/08",
+    "sj/p15/10",
+    "sj/p15/12"
+   ]
+  }
+ ]
+}

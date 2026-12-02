@@ -1,0 +1,993 @@
+{
+ "set": "austin",
+ "drawing_sha256_16": "af85fd2d00c45ab6",
+ "checked_by": "an AI assistant, on 30 November 2026, with the thing asked for written above each picture (not blind). No person has checked it. No pass mark: this is a check made after M41, not a measurement.",
+ "judged": "whether the dashed box is on the thing asked for",
+ "summary": {
+  "places": 71,
+  "wrong": 9,
+  "right": 56,
+  "unclear": 6,
+  "things": 28,
+  "things_with_a_right_box": 24,
+  "things_without": [
+   "a bathroom exhaust fan",
+   "a table with chairs",
+   "a washbasin or sink",
+   "an electrical light switch"
+  ],
+  "wrong_box_but_thing_in_area": 4,
+  "right_with_box_on_words": 5,
+  "places_in_renderings": 15,
+  "right_in_renderings": 13
+ },
+ "places": [
+  {
+   "n": 1,
+   "what": "a bathroom exhaust fan",
+   "sheet": 20,
+   "tile": "austin/p20/01",
+   "box": [
+    0.33787,
+    0.21368,
+    0.34887,
+    0.231
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": false,
+   "note": "a washbasin"
+  },
+  {
+   "n": 2,
+   "what": "a bathroom exhaust fan",
+   "sheet": 19,
+   "tile": "austin/p19/05",
+   "box": [
+    0.353,
+    0.35437,
+    0.38545,
+    0.40387
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": true,
+   "note": "a ceiling fan; exhaust fan symbols are elsewhere in the area"
+  },
+  {
+   "n": 3,
+   "what": "a bathtub",
+   "sheet": 21,
+   "tile": "austin/p21/04",
+   "box": [
+    0.11471,
+    0.29525,
+    0.26119,
+    0.38545
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 4,
+   "what": "a bathtub",
+   "sheet": 20,
+   "tile": "austin/p20/09",
+   "box": [
+    0.30762,
+    0.63435,
+    0.35217,
+    0.66845
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 5,
+   "what": "a bathtub",
+   "sheet": 21,
+   "tile": "austin/p21/07",
+   "box": [
+    0.7375,
+    0.27518,
+    0.79315,
+    0.34062
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 6,
+   "what": "a bed",
+   "sheet": 16,
+   "tile": "austin/p16/07",
+   "box": [
+    0.74196,
+    0.38187,
+    0.83147,
+    0.43275
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 7,
+   "what": "a bed",
+   "sheet": 6,
+   "tile": "austin/p06/03",
+   "box": [
+    0.78291,
+    0.21263,
+    0.8299,
+    0.22969
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 8,
+   "what": "a bed",
+   "sheet": 5,
+   "tile": "austin/p05/01",
+   "box": [
+    0.26087,
+    0.20948,
+    0.2892,
+    0.24938
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 9,
+   "what": "a car",
+   "sheet": 5,
+   "tile": "austin/p05/01",
+   "box": [
+    0.46382,
+    0.08321,
+    0.50672,
+    0.11156
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 10,
+   "what": "a ceiling fan",
+   "sheet": 19,
+   "tile": "austin/p19/06",
+   "box": [
+    0.57605,
+    0.34695,
+    0.60795,
+    0.39562
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 11,
+   "what": "a ceiling fan",
+   "sheet": 19,
+   "tile": "austin/p19/13",
+   "box": [
+    0.43632,
+    0.83594,
+    0.46795,
+    0.88319
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 12,
+   "what": "a ceiling fan",
+   "sheet": 19,
+   "tile": "austin/p19/12",
+   "box": [
+    0.12206,
+    0.75535,
+    0.13781,
+    0.7774
+   ],
+   "verdict": "unclear",
+   "note": "the fan symbol in the legend, not a fan in the building"
+  },
+  {
+   "n": 13,
+   "what": "a charging point for an electric vehicle",
+   "sheet": 19,
+   "tile": "austin/p19/03",
+   "box": [
+    0.86088,
+    0.22418,
+    0.87269,
+    0.23362
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 14,
+   "what": "a door that swings open",
+   "sheet": 18,
+   "tile": "austin/p18/14",
+   "box": [
+    0.61812,
+    0.80523,
+    0.65937,
+    0.9391
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 15,
+   "what": "a door that swings open",
+   "sheet": 18,
+   "tile": "austin/p18/07",
+   "box": [
+    0.8005,
+    0.4575,
+    0.81494,
+    0.49325
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 16,
+   "what": "a door that swings open",
+   "sheet": 18,
+   "tile": "austin/p18/11",
+   "box": [
+    0.79656,
+    0.5007,
+    0.81756,
+    0.54112
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": false,
+   "note": "a sliding barn door in the door schedule"
+  },
+  {
+   "n": 17,
+   "what": "a fireplace",
+   "sheet": 16,
+   "tile": "austin/p16/06",
+   "box": [
+    0.6877,
+    0.37335,
+    0.74737,
+    0.3948
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 18,
+   "what": "a fireplace",
+   "sheet": 17,
+   "tile": "austin/p17/12",
+   "box": [
+    0.08662,
+    0.77845,
+    0.15435,
+    0.80155
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 19,
+   "what": "a fireplace",
+   "sheet": 16,
+   "tile": "austin/p16/07",
+   "box": [
+    0.7375,
+    0.37335,
+    0.74616,
+    0.39342
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 20,
+   "what": "a front entrance door",
+   "sheet": 1,
+   "tile": "austin/p01/06",
+   "box": [
+    0.5271,
+    0.30075,
+    0.57825,
+    0.40937
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 21,
+   "what": "a front entrance door",
+   "sheet": 18,
+   "tile": "austin/p18/03",
+   "box": [
+    0.79578,
+    0.07009,
+    0.81835,
+    0.10973
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 22,
+   "what": "a front entrance door",
+   "sheet": 18,
+   "tile": "austin/p18/13",
+   "box": [
+    0.36895,
+    0.79131,
+    0.4498,
+    0.9391
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 23,
+   "what": "a furnace",
+   "sheet": 20,
+   "tile": "austin/p20/10",
+   "box": [
+    0.72235,
+    0.58842,
+    0.74187,
+    0.61455
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 24,
+   "what": "a furnace",
+   "sheet": 19,
+   "tile": "austin/p19/10",
+   "box": [
+    0.724,
+    0.59062,
+    0.74737,
+    0.61345
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 25,
+   "what": "a kitchen cooktop or range",
+   "sheet": 20,
+   "tile": "austin/p20/14",
+   "box": [
+    0.65387,
+    0.8425,
+    0.68,
+    0.8635
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": true,
+   "note": "a sink; the gas range is elsewhere in the area"
+  },
+  {
+   "n": 26,
+   "what": "a kitchen cooktop or range",
+   "sheet": 22,
+   "tile": "austin/p22/12",
+   "box": [
+    0.20134,
+    0.80628,
+    0.2583,
+    0.82019
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 27,
+   "what": "a kitchen cooktop or range",
+   "sheet": 22,
+   "tile": "austin/p22/04",
+   "box": [
+    0.15409,
+    0.2683,
+    0.19897,
+    0.27463
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 28,
+   "what": "a north arrow",
+   "sheet": 2,
+   "tile": "austin/p02/09",
+   "box": [
+    0.38517,
+    0.5843,
+    0.4575,
+    0.6932
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 29,
+   "what": "a north arrow",
+   "sheet": 8,
+   "tile": "austin/p08/11",
+   "box": [
+    0.769,
+    0.63435,
+    0.77294,
+    0.6767
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": false,
+   "note": "a roof slope arrow"
+  },
+  {
+   "n": 30,
+   "what": "a refrigerator",
+   "sheet": 16,
+   "tile": "austin/p16/09",
+   "box": [
+    0.46025,
+    0.50895,
+    0.50562,
+    0.6536
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 31,
+   "what": "a refrigerator",
+   "sheet": 16,
+   "tile": "austin/p16/06",
+   "box": [
+    0.4875,
+    0.2375,
+    0.52875,
+    0.30543
+   ],
+   "verdict": "unclear",
+   "note": "an under counter appliance: refrigerator or ice maker"
+  },
+  {
+   "n": 32,
+   "what": "a refrigerator",
+   "sheet": 22,
+   "tile": "austin/p22/14",
+   "box": [
+    0.63545,
+    0.7417,
+    0.69182,
+    0.81625
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 33,
+   "what": "a roof slope symbol",
+   "sheet": 4,
+   "tile": "austin/p04/02",
+   "box": [
+    0.69567,
+    0.21,
+    0.71713,
+    0.22706
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 34,
+   "what": "a roof slope symbol",
+   "sheet": 4,
+   "tile": "austin/p04/09",
+   "box": [
+    0.44375,
+    0.51775,
+    0.4575,
+    0.53425
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 35,
+   "what": "a roof slope symbol",
+   "sheet": 4,
+   "tile": "austin/p04/01",
+   "box": [
+    0.43825,
+    0.05775,
+    0.45695,
+    0.07481
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 36,
+   "what": "a shower",
+   "sheet": 12,
+   "tile": "austin/p12/02",
+   "box": [
+    0.64342,
+    0.07875,
+    0.68962,
+    0.19031
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 37,
+   "what": "a shower",
+   "sheet": 21,
+   "tile": "austin/p21/03",
+   "box": [
+    0.7375,
+    0.15671,
+    0.8005,
+    0.18113
+   ],
+   "verdict": "right",
+   "box_on_words": true
+  },
+  {
+   "n": 38,
+   "what": "a shower",
+   "sheet": 21,
+   "tile": "austin/p21/04",
+   "box": [
+    0.05618,
+    0.39342,
+    0.22575,
+    0.51195
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 39,
+   "what": "a skylight",
+   "sheet": 8,
+   "tile": "austin/p08/08",
+   "box": [
+    0.22444,
+    0.65937,
+    0.2415,
+    0.724
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 40,
+   "what": "a skylight",
+   "sheet": 5,
+   "tile": "austin/p05/09",
+   "box": [
+    0.26775,
+    0.691,
+    0.28562,
+    0.72262
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 41,
+   "what": "a skylight",
+   "sheet": 18,
+   "tile": "austin/p18/12",
+   "box": [
+    0.06641,
+    0.91233,
+    0.08978,
+    0.92781
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 42,
+   "what": "a staircase",
+   "sheet": 13,
+   "tile": "austin/p13/06",
+   "box": [
+    0.4875,
+    0.24355,
+    0.5953,
+    0.32412
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 43,
+   "what": "a staircase",
+   "sheet": 13,
+   "tile": "austin/p13/13",
+   "box": [
+    0.3035,
+    0.81494,
+    0.3937,
+    0.92781
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 44,
+   "what": "a staircase",
+   "sheet": 17,
+   "tile": "austin/p17/06",
+   "box": [
+    0.603,
+    0.36812,
+    0.7625,
+    0.51195
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 45,
+   "what": "a table with chairs",
+   "sheet": 15,
+   "tile": "austin/p15/06",
+   "box": [
+    0.51417,
+    0.26967,
+    0.68495,
+    0.3607
+   ],
+   "verdict": "unclear",
+   "note": "a desk with office chairs"
+  },
+  {
+   "n": 46,
+   "what": "a table with chairs",
+   "sheet": 17,
+   "tile": "austin/p17/12",
+   "box": [
+    0.08584,
+    0.79656,
+    0.16223,
+    0.85694
+   ],
+   "verdict": "unclear",
+   "note": "two lounge chairs and a small stand in a rendering",
+   "in_rendering": true
+  },
+  {
+   "n": 47,
+   "what": "a table with chairs",
+   "sheet": 5,
+   "tile": "austin/p05/01",
+   "box": [
+    0.41295,
+    0.23389,
+    0.4542,
+    0.26198
+   ],
+   "verdict": "unclear",
+   "note": "a kitchen counter with stools in a rendering",
+   "in_rendering": true
+  },
+  {
+   "n": 48,
+   "what": "a toilet",
+   "sheet": 19,
+   "tile": "austin/p19/01",
+   "box": [
+    0.39205,
+    0.22365,
+    0.4102,
+    0.25331
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 49,
+   "what": "a toilet",
+   "sheet": 20,
+   "tile": "austin/p20/01",
+   "box": [
+    0.41212,
+    0.20606,
+    0.42477,
+    0.23389
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 50,
+   "what": "a toilet",
+   "sheet": 21,
+   "tile": "austin/p21/03",
+   "box": [
+    0.81625,
+    0.08321,
+    0.88713,
+    0.15094
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 51,
+   "what": "a tree or plant",
+   "sheet": 2,
+   "tile": "austin/p02/05",
+   "box": [
+    0.397,
+    0.2375,
+    0.43247,
+    0.29525
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 52,
+   "what": "a tree or plant",
+   "sheet": 1,
+   "tile": "austin/p01/09",
+   "box": [
+    0.3277,
+    0.6646,
+    0.3464,
+    0.7152
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 53,
+   "what": "a tree or plant",
+   "sheet": 1,
+   "tile": "austin/p01/11",
+   "box": [
+    0.83384,
+    0.6525,
+    0.84329,
+    0.69375
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 54,
+   "what": "a washbasin or sink",
+   "sheet": 15,
+   "tile": "austin/p15/08",
+   "box": [
+    0.15934,
+    0.67945,
+    0.19583,
+    0.7548
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": true,
+   "note": "a mirror; the sink is just under it"
+  },
+  {
+   "n": 55,
+   "what": "a washbasin or sink",
+   "sheet": 21,
+   "tile": "austin/p21/10",
+   "box": [
+    0.6063,
+    0.71685,
+    0.61482,
+    0.7306
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": false,
+   "note": "a shower head"
+  },
+  {
+   "n": 56,
+   "what": "a washbasin or sink",
+   "sheet": 15,
+   "tile": "austin/p15/12",
+   "box": [
+    0.105,
+    0.77819,
+    0.13781,
+    0.81231
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": true,
+   "note": "a wall hung toilet under a sink label"
+  },
+  {
+   "n": 57,
+   "what": "a washer and a dryer",
+   "sheet": 20,
+   "tile": "austin/p20/11",
+   "box": [
+    0.88791,
+    0.658,
+    0.895,
+    0.68
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 58,
+   "what": "a washer and a dryer",
+   "sheet": 15,
+   "tile": "austin/p15/04",
+   "box": [
+    0.13597,
+    0.2903,
+    0.1701,
+    0.3585
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 59,
+   "what": "a washer and a dryer",
+   "sheet": 19,
+   "tile": "austin/p19/11",
+   "box": [
+    0.89369,
+    0.658,
+    0.90025,
+    0.702
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 60,
+   "what": "a water heater",
+   "sheet": 19,
+   "tile": "austin/p19/10",
+   "box": [
+    0.72318,
+    0.56093,
+    0.74875,
+    0.581
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 61,
+   "what": "a water heater",
+   "sheet": 20,
+   "tile": "austin/p20/10",
+   "box": [
+    0.72125,
+    0.53012,
+    0.74187,
+    0.5535
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 62,
+   "what": "a window",
+   "sheet": 3,
+   "tile": "austin/p03/07",
+   "box": [
+    0.76769,
+    0.243,
+    0.82203,
+    0.31175
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 63,
+   "what": "a window",
+   "sheet": 18,
+   "tile": "austin/p18/13",
+   "box": [
+    0.2507,
+    0.79131,
+    0.33155,
+    0.93175
+   ],
+   "verdict": "right"
+  },
+  {
+   "n": 64,
+   "what": "a window",
+   "sheet": 1,
+   "tile": "austin/p01/01",
+   "box": [
+    0.42257,
+    0.13545,
+    0.4905,
+    0.23494
+   ],
+   "verdict": "right",
+   "in_rendering": true
+  },
+  {
+   "n": 65,
+   "what": "an electrical light switch",
+   "sheet": 19,
+   "tile": "austin/p19/12",
+   "box": [
+    0.09713,
+    0.78948,
+    0.10369,
+    0.80181
+   ],
+   "verdict": "unclear",
+   "note": "the switch symbol in the legend"
+  },
+  {
+   "n": 66,
+   "what": "an electrical panel",
+   "sheet": 19,
+   "tile": "austin/p19/11",
+   "box": [
+    0.80234,
+    0.59337,
+    0.82675,
+    0.60712
+   ],
+   "verdict": "right",
+   "box_on_words": true
+  },
+  {
+   "n": 67,
+   "what": "an irrigation control",
+   "sheet": 19,
+   "tile": "austin/p19/07",
+   "box": [
+    0.7375,
+    0.47812,
+    0.76375,
+    0.51222
+   ],
+   "verdict": "wrong",
+   "thing_elsewhere_in_area": false,
+   "note": "a note about power outlets"
+  },
+  {
+   "n": 68,
+   "what": "an irrigation control",
+   "sheet": 19,
+   "tile": "austin/p19/06",
+   "box": [
+    0.74187,
+    0.49737,
+    0.76222,
+    0.51222
+   ],
+   "verdict": "right",
+   "box_on_words": true
+  },
+  {
+   "n": 69,
+   "what": "an irrigation control",
+   "sheet": 19,
+   "tile": "austin/p19/10",
+   "box": [
+    0.73362,
+    0.4985,
+    0.76085,
+    0.50812
+   ],
+   "verdict": "right",
+   "box_on_words": true
+  },
+  {
+   "n": 70,
+   "what": "electricity and gas meters",
+   "sheet": 19,
+   "tile": "austin/p19/03",
+   "box": [
+    0.8635,
+    0.19346,
+    0.89763,
+    0.21525
+   ],
+   "verdict": "right",
+   "box_on_words": true
+  },
+  {
+   "n": 71,
+   "what": "electricity and gas meters",
+   "sheet": 13,
+   "tile": "austin/p13/05",
+   "box": [
+    0.298,
+    0.4817,
+    0.32495,
+    0.51222
+   ],
+   "verdict": "right"
+  }
+ ]
+}

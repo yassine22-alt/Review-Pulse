@@ -82,11 +82,30 @@ rp serve
 Open http://127.0.0.1:8000. Create a project and upload a plan and the source documents to review.
 By default, no built-in rule pack is applied: the documents the user supplies define the review
 criteria. The Requirements tab reads clauses into checked interpretations; you review and approve
-them before they run. A built-in rule pack can still be selected explicitly when appropriate. The
+them before they run. Before approving, you judge a few worked cases made from the rule, and only then see what the
+rule answers ([M50](progress/M50_worked_cases_plan.md)). A built-in rule pack can still be selected explicitly when appropriate. The
 Results tab shows findings on the plan, and reports download from there (annotated PDF, HTML, CSV,
 JSON).
 
 To see the whole flow without clicking: `python scripts/demo.py`.
+
+**A prepared demonstration.** `scripts\run_prepare_demo.cmd` makes a made up demonstration office in `data/demo` ahead of
+time (about 20 minutes with the local model; `--only french` takes a few). Then `rp serve --data data/demo` and sign in
+with the account written in `data/demo/DEMO_LOGIN.txt`. The interface opens in French; FR and EN switch it. To record the
+demonstration as a captioned video (from a copy of that data, with Ollama running): `python scripts/record_demo.py`, which
+writes `reports/video/reviewpulse_demo.webm`. The recorded video, its captions and how to change it are in
+[docs/demo/](demo/README.md).
+
+**Picture search suggestions ("Look here").** Optional, and computed outside the app on a GPU machine:
+`scripts/find_verify_pack.py` cuts the drawing set into pictures, `scripts/find_verify_cluster.py` runs there, and
+
+```
+rp look-here <project id> --pack <pack folder> --results <job folder> --set <set name>
+```
+
+imports the places (the project id is in the submission's web address). The review desk then shows a **Look here** view.
+The places can be wrong, are never evidence, and enter no check ([M49](progress/M49_look_here_in_the_app.md)). The import
+is refused if the places were not made from the submission's own drawing.
 
 ## 3. Use the command line
 

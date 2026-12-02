@@ -7,6 +7,7 @@ and the sheet type by regex over title-block and large text.
 
 from __future__ import annotations
 
+import math
 import re
 
 from ..schema import Element, Layout, Sheet
@@ -34,13 +35,39 @@ def _frame(sheet: Sheet) -> tuple | None:
     return best[1] if best else None
 
 
-def title_block_box(sheet: Sheet) -> tuple | None:
+BLOCK_GAP = 3.0     # texts of one title block lie within this many character heights of each other
+
+
+def _gap(a: tuple, b: tuple) -> float:
+    """The distance between two boxes (0 when they touch)."""
+    return math.hypot(max(a[0] - b[2], b[0] - a[2], 0.0), max(a[1] - b[3], b[1] - a[3], 0.0))
+
+
+def title_block_boxes(sheet: Sheet) -> list[tuple]:
+    """One box for each group of title block words that lie together; the group with the most words first.
+
+    A single box around all such words is wrong when they stand in two places (a caption in one corner, the title block in
+    another): the box then covers the drawing between them, and its walls are left out."""
     tb = [t for t in sheet.texts if t.kind == "title_block"]
     if not tb:
-        return None
+        return []
     pad = max((t.height or 0) for t in tb) * 2 or 1.0
-    return (min(t.bbox[0] for t in tb) - pad, min(t.bbox[1] for t in tb) - pad,
-            max(t.bbox[2] for t in tb) + pad, max(t.bbox[3] for t in tb) + pad)
+    near = max((t.height or 0) for t in tb) * BLOCK_GAP or 1.0
+    groups: list[list] = []
+    for t in tb:
+        touching = [g for g in groups if any(_gap(t.bbox, o.bbox) <= near for o in g)]
+        for g in touching:
+            groups.remove(g)
+        groups.append([t, *(o for g in touching for o in g)])
+    groups.sort(key=len, reverse=True)
+    return [(min(t.bbox[0] for t in g) - pad, min(t.bbox[1] for t in g) - pad,
+             max(t.bbox[2] for t in g) + pad, max(t.bbox[3] for t in g) + pad) for g in groups]
+
+
+def title_block_box(sheet: Sheet) -> tuple | None:
+    """The sheet's title block: the largest group of its words."""
+    boxes = title_block_boxes(sheet)
+    return boxes[0] if boxes else None
 
 
 def title_blob(sheet: Sheet) -> str:

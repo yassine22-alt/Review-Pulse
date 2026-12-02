@@ -65,7 +65,7 @@ def wait(c, pid, job):
 def main(n: int):
     llm = Hybrid()
     rows = []
-    with tempfile.TemporaryDirectory() as tmp, TestClient(create_app(Path(tmp) / "data", llm=lambda: llm, workers=1)) as c:
+    with tempfile.TemporaryDirectory() as tmp, TestClient(create_app(Path(tmp) / "data", llm=lambda: llm, workers=1, auth=False)) as c:
         for k in range(n):
             errors = SETS[k % len(SETS)]
             paths = make_plan(Path(tmp) / f"p{k}", seed=100 + k, errors=errors, png=False)
@@ -81,7 +81,12 @@ def main(n: int):
                 r = c.post(f"/api/projects/{pid}/interpret/{clause}").json()
                 status[clause] = r["status"]
                 if r["status"] == "DRAFTED":
-                    c.post(f"/api/projects/{pid}/decision", json={"clause": clause, "action": "approve", "reviewer": "eval"})
+                    rv = c.post(f"/api/projects/{pid}/review", json={"clause": clause}).json()
+                    critic = rv.get("review", {}).get("review", {})
+                    # the scripted reviewer reads the missing condition note (M53); a note of the second reader still blocks
+                    ack = bool(rv.get("conditions")) and not (critic.get("issues") or critic.get("limitations"))
+                    c.post(f"/api/projects/{pid}/decision",
+                           json={"clause": clause, "action": "approve", "reviewer": "eval", "acknowledge": ack})
             c.patch(f"/api/projects/{pid}", json={"inventory_reviewed": True})
             wait(c, pid, c.post(f"/api/projects/{pid}/check").json())
             findings = c.get(f"/api/projects/{pid}/findings").json()["findings"]

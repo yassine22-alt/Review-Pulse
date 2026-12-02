@@ -1,0 +1,44 @@
+0:00  [card] A desk for the person who has to sign off a building plan
+0:07  [1 Intake] The reviewer's work list. Progress counts reviewed requirements, never a compliance score.
+0:19  [1 Intake] Five villa sheets in one PDF, with errors planted on four of them. Sheet 3 has none: it is the control.
+0:28  [1 Intake] Sheets 2 and 5 are turned, and sheet 2 is at another scale. The checks must not depend on that.
+0:34  [Behind] Lines and text become walls, doors, windows, rooms and routes. A small trained drawing model helps find the walls. The scale comes from the written dimensions.
+0:42  [2 Findings] The built in checks are plain programs: no language model. Each finding says where, what was measured, and what is required.
+0:49  [2 Findings] Looks fine at a glance. Followed room by room, Chambre 3 has no way out except through the bathroom. The route is drawn.
+0:57  [2 Findings] The walk to the exit, measured around the walls: 24.25 m where at most 15 m is allowed.
+1:05  [2 Findings] The drawing says 6.20 m. It is drawn 6.50 m. Trust the written figure and you never see it.
+1:14  [2 Findings] Door P6: 0.85 m on the plan, 0.95 m in the door table. Two parts of one set disagree.
+1:21  [2 Findings] A wide window nobody can escape through: its height, 0.80 m, is only in the table. At least 1.00 m is required.
+1:29  [2 Findings] A door under 0.80 m on sheet 2: a turned page at another scale.
+1:36  [2 Findings] Sheet 3, the control: no finding on it.
+1:43  [3 Decide] Nothing is sent without the reviewer: accept, rewrite, or dismiss with a reason.
+1:49  [3 Decide] Here the reviewer sees more than the tool: the shortest route from Chambre 2 runs through the garage.
+1:55  [3 Decide] The comment is rewritten in the reviewer's own words.
+2:03  [3 Decide] A dismissal needs a reason, and stays on record.
+2:22  [3 Decide] The other comments are accepted the same way (off screen here).
+2:27  [4 Send] Sign off by discipline, then export the letter, the marked drawings or the record.
+2:34  [4 Send] The correction letter: numbered comments, each with its requirement, finding and sheet.
+2:42  [4 Send] And the applicant's own PDF, with a numbered cloud at each place.
+2:49  [5 Revision] The applicant sends revision B: much repaired, some left, sheet 5 unchanged, one new fault.
+2:55  [Behind] All five sheets are read again from the PDF: walls, openings, rooms, written dimensions and the door tables. Then the same checks run.
+3:06  [Behind] Missing evidence is never a pass: a check that cannot read what it needs says it was not evaluated.
+3:15  [5 Revision] The comments of round 1 were kept. Each is now answered against the new drawings.
+3:24  [Behind] A comment written by a check is answered by running that check again. A comment the reviewer rewrote is compared as text and left to them.
+3:32  [5 Revision] Open points come first: not addressed, or changed and still failing.
+3:36  [5 Revision] When it cannot be sure, it says so and tells the reviewer what to look at.
+3:43  [Behind] "Looks resolved" needs the check to pass on at least as many things as before. In 40 test pairs it was never said of an error still there (0 of 122 comments).
+3:54  [5 Revision] The checks also run fresh on revision B and find the new fault: a door with no tag.
+3:59  [card] The office's own requirements become checks, with barriers around the model
+4:13  [6 New rule] Art. 6.1, written in French: every door is at least 0.80 m wide. The proposal is shown in words, unapproved.
+4:18  [6 New rule] A second, separate reading looks for what the rule gets wrong. It runs on this laptop.
+4:43  [6 New rule] A small model's notes: some miss the point. They approve nothing. The reviewer must read them before approving.
+4:50  [Behind] Worked cases, made by a program below, at and above each limit. The reviewer answers first.
+4:58  [6 New rule] Suppose the answers are careless: nothing to correct, everywhere.
+5:02  [6 New rule] Rule and reviewer disagree, so it cannot be approved. A wrong rule is stopped the same way.
+5:09  [6 New rule] Judged with care, they agree. Changed answers stay on record.
+5:13  [6 New rule] Approved in the reviewer's name. From now on it runs without any language model.
+5:22  [6 New rule] The approved rule finds the narrow door, quotes the French requirement and shows the width.
+5:32  [7 Real set] A real public set of 23 sheets. Much of what a checklist asks is drawn, never written.
+5:37  [7 Real set] A picture search proposes places and a second model checks each: labelled suggestions, never evidence, never a verdict.
+5:55  [7 Real set] On two other drawing sets, 82% of the areas shown were right. Not all of them, and the screen says so.
+6:01  [card] Pass marks written before the tests, and the misses kept

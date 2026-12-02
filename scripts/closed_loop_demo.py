@@ -26,7 +26,8 @@ for cid in drafted:
     for n in notes[:2]:
         say(f"       note: {n[:110]}")
     r = c.post(f"/api/projects/{pid}/decision",
-               json={"clause": cid, "action": "approve", "reviewer": reviewer, "acknowledge": bool(notes)})
+               json={"clause": cid, "action": "approve", "reviewer": reviewer,
+                     "acknowledge": bool(notes or rv.get("conditions"))})
     say(f"    approve -> {r.status_code} {r.json().get('decision', {}).get('state') or r.json().get('detail')}")
 c.patch(f"/api/projects/{pid}", json={"inventory_reviewed": True})
 say("[3] inventory confirmed by the reviewer")

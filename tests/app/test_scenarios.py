@@ -16,6 +16,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
+from judging import approve, judge
 
 from reviewpulse.app.api import create_app  # noqa: E402
 from reviewpulse.synth.make_plan import make_plan  # noqa: E402
@@ -75,7 +76,7 @@ def wait(c, pid, job):
 
 def run_scenario(tmp_path, kind, kw):
     paths = make_plan(tmp_path / "plan", png=False, **kw) if kind == "make" else random_plan(tmp_path / "plan", **kw)
-    with TestClient(create_app(tmp_path / "data", llm=lambda: Scripted(), workers=1)) as c:
+    with TestClient(create_app(tmp_path / "data", llm=lambda: Scripted(), workers=1, auth=False)) as c:
         pid = c.post("/api/projects", json={"name": "s", "curator": "t", "base_pack": "starter"}).json()["id"]
         with open(paths["dxf"], "rb") as f:
             wait(c, pid, c.post(f"/api/projects/{pid}/plan", files={"file": ("plan.dxf", f)}).json())
@@ -85,7 +86,11 @@ def run_scenario(tmp_path, kind, kw):
         for clause in RULES:
             status[clause] = c.post(f"/api/projects/{pid}/interpret/{clause}").json()["status"]
             if status[clause] == "DRAFTED":
-                c.post(f"/api/projects/{pid}/decision", json={"clause": clause, "action": "approve", "reviewer": "t"})
+                judge(c, pid, clause)
+                noted, answer = approve(c, pid, clause)
+                assert answer.status_code == 200, (clause, answer.json())
+                # one warning on this document, and it is a false one: "other than itself" is held by how routes are followed
+                assert [n["words"] for n in noted] == (["other than itself"] if clause == "Art. 2" else []), clause
         c.patch(f"/api/projects/{pid}", json={"inventory_reviewed": True})
         wait(c, pid, c.post(f"/api/projects/{pid}/check").json())
         findings = c.get(f"/api/projects/{pid}/findings").json()["findings"]
